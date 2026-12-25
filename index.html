@@ -110,8 +110,15 @@
     }
     /* Controls */
     .controls { display: flex; flex-direction: column; gap: 10px; }
-    .api-row { display: flex; gap: 8px; }
-    input[type="password"], input[type="text"] {
+    .api-row, .voice-row { display: flex; gap: 8px; align-items: center; }
+    .voice-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    input[type="password"], input[type="text"], select {
       flex: 1;
       background: rgba(4, 14, 24, 0.9);
       border: 1px solid rgba(var(--accent-rgb), 0.45);
@@ -121,6 +128,10 @@
       font-family: 'Rajdhani', sans-serif;
       font-size: 1rem;
       outline: none;
+    }
+    select option {
+      background: #06121e;
+      color: #e2f7ff;
     }
     button {
       background: rgba(var(--accent-rgb), 0.18);
@@ -208,6 +219,9 @@
         <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
           <span>MODEL</span><span>GEMINI LIVE 1</span>
         </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span>VOICE PROFILE</span><span id="activeVoiceLabel" style="color:var(--accent);">CHARON (UK)</span>
+        </div>
         <div style="display:flex; justify-content:space-between;">
           <span>AUDIO STREAM</span><span>16kHz IN / 24kHz OUT</span>
         </div>
@@ -236,7 +250,7 @@
         <div class="ring ring-outer"></div>
         <div class="ring ring-mid"></div>
         <div class="ring ring-inner">
-          <div class="core-name">J.A.R.V.I.S.</div>
+          <div class="core-name" id="coreName">J.A.R.V.I.S.</div>
           <div class="core-sub" id="coreSub">LIVE CORE STANDBY</div>
         </div>
       </div>
@@ -246,9 +260,22 @@
           <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key (saved locally on your device)" />
           <button id="saveKeyBtn">SAVE KEY</button>
         </div>
+
+        <div class="voice-row">
+          <span class="voice-label">VOICE CORE:</span>
+          <select id="voiceSelect">
+            <option value="Charon">Charon — Classic J.A.R.V.I.S. (Calm British Male)</option>
+            <option value="Algieba">Algieba — Smooth Butler (British Male)</option>
+            <option value="Orus">Orus — Tactical / Combat (Firm Male)</option>
+            <option value="Sadaltager">Sadaltager — Lab Assistant (Knowledgeable Male)</option>
+            <option value="Kore">Kore — F.R.I.D.A.Y. Mode (Firm Female)</option>
+            <option value="Fenrir">Fenrir — Energetic (Male)</option>
+          </select>
+        </div>
+
         <button id="toggleLiveBtn">⚡ CONNECT &amp; START LIVE CONVERSATION</button>
         <div class="status-log" id="statusLog">
-          <b>J.A.R.V.I.S.:</b> Standing by, sir. Enter your Gemini API key and press Connect to begin a live voice session.
+          <b>J.A.R.V.I.S.:</b> Standing by, sir. Select a voice core and press Connect to begin a live session.
         </div>
         <a id="launchBtn" class="launch-btn" href="#" target="_blank">⚡ LAUNCH</a>
       </div>
@@ -369,7 +396,7 @@
       btn.style.display = "block";
     }
 
-    // --- API KEY STORAGE ---
+    // --- API KEY & VOICE STORAGE ---
     const keyInput = document.getElementById("apiKeyInput");
     keyInput.value = localStorage.getItem("jarvis_gemini_key") || "";
     document.getElementById("saveKeyBtn").onclick = () => {
@@ -377,8 +404,32 @@
       logStatus("API key saved locally on this device, sir.");
     };
 
+    const voiceSelect = document.getElementById("voiceSelect");
+    voiceSelect.value = localStorage.getItem("jarvis_voice") || "Charon";
+
+    function updateVoiceUI() {
+      const v = voiceSelect.value;
+      localStorage.setItem("jarvis_voice", v);
+      const isFriday = v === "Kore";
+      document.getElementById("coreName").textContent = isFriday ? "F.R.I.D.A.Y." : "J.A.R.V.I.S.";
+      document.getElementById("activeVoiceLabel").textContent = `${v.toUpperCase()} (${isFriday ? "IE" : "UK"})`;
+    }
+    updateVoiceUI();
+
+    voiceSelect.onchange = () => {
+      updateVoiceUI();
+      if (ws) {
+        logStatus(`Switching voice core to ${voiceSelect.value} and reconnecting...`);
+        stopLive();
+        setTimeout(startLive, 300);
+      } else {
+        logStatus(`Voice core set to ${voiceSelect.value}. Press Connect when ready, sir.`);
+      }
+    };
+
     function logStatus(msg) {
-      document.getElementById("statusLog").innerHTML = `<b>J.A.R.V.I.S.:</b> ${msg}`;
+      const persona = voiceSelect.value === "Kore" ? "F.R.I.D.A.Y." : "J.A.R.V.I.S.";
+      document.getElementById("statusLog").innerHTML = `<b>${persona}:</b> ${msg}`;
     }
 
     // --- AUDIO HELPERS (16kHz PCM IN, 24kHz PCM OUT) ---
@@ -468,6 +519,12 @@
       if (!apiKey) { alert("Please paste your Gemini API key first."); return; }
       localStorage.setItem("jarvis_gemini_key", apiKey);
 
+      const selectedVoice = voiceSelect.value;
+      const isFriday = selectedVoice === "Kore";
+      const personaPrompt = isFriday
+        ? "You are F.R.I.D.A.Y. from Iron Man. Speak in a sharp, confident Irish accent and address the user as 'boss'. Be witty and concise (1-2 sentences). Always call the matching tool when the user commands a HUD protocol, weather check, objective update, Clean Slate, or music."
+        : "You are J.A.R.V.I.S. from Iron Man. Speak in a calm, refined British butler accent and address the user as 'sir'. Be composed, witty, and concise (1-2 sentences). Always call the matching tool when the user commands a HUD protocol, weather check, objective update, Clean Slate, or music.";
+
       const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
       ws = new WebSocket(url);
 
@@ -478,7 +535,7 @@
         const btn = document.getElementById("toggleLiveBtn");
         btn.textContent = "■ DISCONNECT LIVE SESSION";
         btn.classList.add("live-active");
-        logStatus("Live voice channel open, sir. Speak whenever you're ready.");
+        logStatus(`Live channel open on ${selectedVoice} voice core. Speak whenever you're ready.`);
 
         // 1. Send Setup Handshake
         ws.send(JSON.stringify({
@@ -486,10 +543,13 @@
             model: "models/gemini-live-1",
             generationConfig: {
               responseModalities: ["AUDIO"],
-              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Fenrir" } } }
+              speechConfig: {
+                voiceConfig: { prebuiltVoiceConfig: { voiceName: selectedVoice } },
+                languageCode: "en-GB"
+              }
             },
             systemInstruction: {
-              parts: [{ text: "You are J.A.R.V.I.S. from Iron Man. Address the user as 'sir'. Be calm, witty, and concise (1-2 sentences). Always call the matching tool when the user commands a HUD protocol, weather check, objective update, Clean Slate, or music." }]
+              parts: [{ text: personaPrompt }]
             },
             tools: [{
               functionDeclarations: [

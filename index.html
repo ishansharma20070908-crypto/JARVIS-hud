@@ -220,6 +220,9 @@
           <span>MODEL</span><span>GEMINI LIVE 1</span>
         </div>
         <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span>WEB SEARCH</span><span style="color:var(--accent);">GROUNDED</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
           <span>VOICE PROFILE</span><span id="activeVoiceLabel" style="color:var(--accent);">CHARON (UK)</span>
         </div>
         <div style="display:flex; justify-content:space-between;">
@@ -522,8 +525,8 @@
       const selectedVoice = voiceSelect.value;
       const isFriday = selectedVoice === "Kore";
       const personaPrompt = isFriday
-        ? "You are F.R.I.D.A.Y. from Iron Man. Speak in a sharp, confident Irish accent and address the user as 'boss'. Be witty and concise (1-2 sentences). Always call the matching tool when the user commands a HUD protocol, weather check, objective update, Clean Slate, or music."
-        : "You are J.A.R.V.I.S. from Iron Man. Speak in a calm, refined British butler accent and address the user as 'sir'. Be composed, witty, and concise (1-2 sentences). Always call the matching tool when the user commands a HUD protocol, weather check, objective update, Clean Slate, or music.";
+        ? "You are F.R.I.D.A.Y. from Iron Man. Speak in a sharp, confident Irish accent and address the user as 'boss'. Be witty and concise (1-2 sentences). Always call the matching tool when the user commands a HUD protocol, weather check, objective update, Clean Slate, or music. Use Google Search for recent news, live scores, or current events."
+        : "You are J.A.R.V.I.S. from Iron Man. Speak in a calm, refined British butler accent and address the user as 'sir'. Be composed, witty, and concise (1-2 sentences). Always call the matching tool when the user commands a HUD protocol, weather check, objective update, Clean Slate, or music. Use Google Search for recent news, live scores, or current events.";
 
       const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
       ws = new WebSocket(url);
@@ -535,7 +538,7 @@
         const btn = document.getElementById("toggleLiveBtn");
         btn.textContent = "■ DISCONNECT LIVE SESSION";
         btn.classList.add("live-active");
-        logStatus(`Live channel open on ${selectedVoice} voice core. Speak whenever you're ready.`);
+        logStatus(`Live channel open on ${selectedVoice} voice core with Google Search active. Speak whenever you're ready.`);
 
         // 1. Send Setup Handshake
         ws.send(JSON.stringify({
@@ -551,16 +554,19 @@
             systemInstruction: {
               parts: [{ text: personaPrompt }]
             },
-            tools: [{
-              functionDeclarations: [
-                { name: "set_hud_protocol", description: "Switch HUD mode to STANDARD, COMBAT (House Party Protocol), or STEALTH.", parameters: { type: "OBJECT", properties: { mode: { type: "STRING" } }, required: ["mode"] } },
-                { name: "add_objective", description: "Add a new task to Daily Objectives.", parameters: { type: "OBJECT", properties: { task_name: { type: "STRING" } }, required: ["task_name"] } },
-                { name: "complete_objective", description: "Mark an objective complete by keyword.", parameters: { type: "OBJECT", properties: { keyword: { type: "STRING" } }, required: ["keyword"] } },
-                { name: "initiate_clean_slate_protocol", description: "Clear completed objectives and active launch buttons.", parameters: { type: "OBJECT", properties: {} } },
-                { name: "check_city_weather", description: "Update HUD weather panel for a city.", parameters: { type: "OBJECT", properties: { city_name: { type: "STRING" } }, required: ["city_name"] } },
-                { name: "drop_the_needle", description: "Queue a YouTube Music launch button for a song or artist.", parameters: { type: "OBJECT", properties: { query: { type: "STRING" } } } }
-              ]
-            }]
+            tools: [
+              { googleSearch: {} },
+              {
+                functionDeclarations: [
+                  { name: "set_hud_protocol", description: "Switch HUD mode to STANDARD, COMBAT (House Party Protocol), or STEALTH.", parameters: { type: "OBJECT", properties: { mode: { type: "STRING" } }, required: ["mode"] } },
+                  { name: "add_objective", description: "Add a new task to Daily Objectives.", parameters: { type: "OBJECT", properties: { task_name: { type: "STRING" } }, required: ["task_name"] } },
+                  { name: "complete_objective", description: "Mark an objective complete by keyword.", parameters: { type: "OBJECT", properties: { keyword: { type: "STRING" } }, required: ["keyword"] } },
+                  { name: "initiate_clean_slate_protocol", description: "Clear completed objectives and active launch buttons.", parameters: { type: "OBJECT", properties: {} } },
+                  { name: "check_city_weather", description: "Update HUD weather panel for a city.", parameters: { type: "OBJECT", properties: { city_name: { type: "STRING" } }, required: ["city_name"] } },
+                  { name: "drop_the_needle", description: "Queue a YouTube Music launch button for a song or artist.", parameters: { type: "OBJECT", properties: { query: { type: "STRING" } } } }
+                ]
+              }
+            ]
           }
         }));
 

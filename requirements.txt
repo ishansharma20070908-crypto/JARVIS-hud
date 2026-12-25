@@ -1,0 +1,6 @@
+streamlit
+google-genai
+elevenlabs
+edge-tts
+requests
+psutil

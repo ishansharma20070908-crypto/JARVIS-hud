@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. // MARK 85 HUD</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #00e5ff;
+      --accent-rgb: 0, 229, 255;
+      --bg-center: #07192b;
+      --panel-bg: rgba(4, 15, 26, 0.78);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at center, var(--bg-center) 0%, #02050a 85%);
+      color: #dff6ff;
+      font-family: 'Rajdhani', sans-serif;
+      padding: 18px;
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.5s ease;
+    }
+
+    /* Futuristic Cyber-Grid & Scanline Overlays */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(var(--accent-rgb), 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--accent-rgb), 0.05) 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* Corner Viewport Brackets */
+    .hud-frame {
+      position: relative;
+      z-index: 1;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .corner {
+      position: fixed;
+      width: 26px;
+      height: 26px;
+      border-color: var(--accent);
+      border-style: solid;
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 10;
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.4);
+    }
+    .c-tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+    .c-tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+    .c-bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+    .c-br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+    /* Top Telemetry Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.35);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      font-family: 'Orbitron', sans-serif;
+    }
+    .sys-tag {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: var(--accent);
+      opacity: 0.85;
+    }
+    .clock-box { text-align: center; }
+    .clock-time {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 3px;
+      text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.85);
+    }
+    .clock-date {
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    /* Main Grid */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.55fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 920px) {
+      .hud-grid { grid-template-columns: 1fr; }
+      .center-col { order: -1; }
+      .sys-tag { display: none; }
+      .top-bar { justify-content: center; }
+    }
+
+    /* Chamfered Stark Panels */
+    .hud-panel {
+      position: relative;
+      background: var(--panel-bg);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 0 18px rgba(var(--accent-rgb), 0.08);
+      backdrop-filter: blur(10px);
+    }
+    .hud-panel::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent 65%);
+      opacity: 0.8;
+    }
+    .hud-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 2px;
+      color: var(--accent);
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.25);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .hud-code { font-size: 0.62rem; opacity: 0.6; }
+
+    /* Multi-Ring Arc Reactor */
+    .reactor-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 250px;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+    .ring-ticks {
+      width: 236px; height: 236px;
+      border: 1px dotted rgba(var(--accent-rgb), 0.45);
+      animation: spin 28s linear infinite;
+    }
+    .ring-outer {
+      width: 210px; height: 210px;
+      border-top: 3px solid var(--accent);
+      border-bottom: 3px solid var(--accent);
+      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.45);
+      animation: spin 9s linear infinite;
+    }
+    .ring-mid {
+      width: 168px; height: 168px;
+      border-left: 3px dashed var(--accent);
+      border-right: 3px dashed var(--accent);
+      animation: spin-rev 6.5s linear infinite;
+    }
+    .ring-sub {
+      width: 136px; height: 136px;
+      border-top: 2px solid rgba(var(--accent-rgb), 0.6);
+      border-right: 2px solid rgba(var(--accent-rgb), 0.6);
+      animation: spin 4s linear infinite;
+    }
+    .ring-inner {
+      width: 112px; height: 112px;
+      border: 2px solid var(--accent);
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.32) 0%, rgba(4,12,22,0.92) 78%);
+      box-shadow: 0 0 32px rgba(var(--accent-rgb), 0.75), inset 0 0 18px rgba(var(--accent-rgb), 0.5);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      font-family: 'Orbitron', sans-serif;
+      text-align: center;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    .core-name { font-size: 0.92rem; font-weight: 800; color: #fff; letter-spacing: 2px; }
+    .core-sub { font-size: 0.52rem; color: var(--accent); letter-spacing: 1.2px; margin-top: 4px; padding: 0 6px; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes spin-rev { 100% { transform: rotate(-360deg); } }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.55); }
+      50% { transform: scale(1.05); box-shadow: 0 0 42px rgba(var(--accent-rgb), 0.95); }
+    }
+
+    /* Controls */
+    .controls { display: flex; flex-direction: column; gap: 10px; }
+    .api-row, .voice-row { display: flex; gap: 8px; align-items: center; }
+    .voice-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    input[type="password"], input[type="text"], select {
+      flex: 1;
+      background: rgba(3, 12, 22, 0.9);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      color: #fff;
+      padding: 10px 12px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.35); }
+    select option { background: #04101c; color: #e2f7ff; }
+
+    button {
+      background: rgba(var(--accent-rgb), 0.16);
+      border: 1px solid var(--accent);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 1.6px;
+      padding: 11px 16px;
+      cursor: pointer;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      transition: 0.2s;
+      text-shadow: 0 0 8px rgba(var(--accent-rgb), 0.6);
+    }
+    button:hover { background: rgba(var(--accent-rgb), 0.34); transform: translateY(-1px); }
+    button.live-active {
+      background: rgba(255, 59, 59, 0.28);
+      border-color: #ff3b3b;
+      box-shadow: 0 0 18px rgba(255, 59, 59, 0.45);
+    }
+
+    .status-log {
+      background: rgba(3, 12, 22, 0.88);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      font-size: 1rem;
+      min-height: 58px;
+      line-height: 1.4;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+    }
+    .launch-btn {
+      display: none;
+      text-align: center;
+      padding: 11px;
+      border: 1px solid var(--accent);
+      background: rgba(var(--accent-rgb), 0.22);
+      color: #fff;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 1.5px;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    }
+
+    /* Telemetry Rows & Visualizer */
+    .tel-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(var(--accent-rgb), 0.14);
+      font-size: 0.95rem;
+    }
+    .tel-row:last-child { border-bottom: none; }
+    .tel-val { color: var(--accent); font-weight: 700; font-family: 'Orbitron', sans-serif; font-size: 0.78rem; }
+    canvas#visualizer { width: 100%; height: 58px; display: block; }
+
+    .weather-grid { display: flex; justify-content: space-between; font-size: 1.2rem; }
+    .weather-label { font-size: 0.7rem; color: var(--accent); letter-spacing: 1.2px; }
+    .task-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 0; border-bottom: 1px solid rgba(var(--accent-rgb), 0.14);
+      font-size: 1rem;
+    }
+    .task-item.done span { text-decoration: line-through; opacity: 0.5; }
+    .task-item input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+  </style>
+</head>
+<body>
+  <div class="corner c-tl"></div>
+  <div class="corner c-tr"></div>
+  <div class="corner c-bl"></div>
+  <div class="corner c-br"></div>
+
+  <div class="hud-frame">
+    <div class="top-bar">
+      <div class="sys-tag">STARK INDUSTRIES // OS v8.5</div>
+      <div class="clock-box">
+        <div class="clock-time" id="clockTime">--:--:--</div>
+        <div class="clock-date" id="clockDate">INITIALIZING...</div>
+      </div>
+      <div class="sys-tag" id="topRightStatus">SECURE LINK // READY</div>
+    </div>
+
+    <div class="hud-grid">
+      <!-- LEFT COLUMN -->
+      <div>
+        <div class="hud-panel">
+          <div class="hud-title"><span>Live Telemetry</span><span class="hud-code">SYS.01</span></div>
+          <div class="tel-row"><span>LINK STATUS</span><span id="connStatus" class="tel-val">STANDBY</span></div>
+          <div class="tel-row"><span>NEURAL CORE</span><span class="tel-val">GEMINI LIVE 1</span></div>
+          <div class="tel-row"><span>WEB GROUNDING</span><span class="tel-val">ONLINE</span></div>
+          <div class="tel-row"><span>VOICE PROFILE</span><span id="activeVoiceLabel" class="tel-val">CHARON (UK)</span></div>
+          <div class="tel-row"><span>POWER CELL</span><span id="batteryVal" class="tel-val">100% OPTIMAL</span></div>
+        </div>
+
+        <div class="hud-panel">
+          <div class="hud-title"><span id="weatherTitle">Environment — Mysuru</span><span class="hud-code">ENV.02</span></div>
+          <div class="weather-grid">
+            <div><b id="wTemp">--°C</b><div class="weather-label">TEMP</div></div>
+            <div><b id="wHum">--%</b><div class="weather-label">HUMIDITY</div></div>
+            <div><b id="wWind">-- km/h</b><div class="weather-label">WIND</div></div>
+          </div>
+        </div>
+
+        <div class="hud-panel">
+          <div class="hud-title"><span>Acoustic Spectrum</span><span class="hud-code">AUD.03</span></div>
+          <canvas id="visualizer"></canvas>
+        </div>
+      </div>
+
+      <!-- CENTER COLUMN -->
+      <div class="center-col">
+        <div class="reactor-wrap">
+          <div class="ring ring-ticks"></div>
+          <div class="ring ring-outer"></div>
+          <div class="ring ring-mid"></div>
+          <div class="ring ring-sub"></div>
+          <div class="ring ring-inner">
+            <div class="core-name" id="coreName">J.A.R.V.I.S.</div>
+            <div class="core-sub" id="coreSub">LIVE CORE STANDBY</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="api-row">
+            <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key (stored locally)" />
+            <button id="saveKeyBtn">SAVE KEY</button>
+          </div>
+
+          <div class="voice-row">
+            <span class="voice-label">VOICE CORE:</span>
+            <select id="voiceSelect">
+              <option value="Charon">Charon — Classic J.A.R.V.I.S. (Calm British Male)</option>
+              <option value="Algieba">Algieba — Smooth Butler (British Male)</option>
+              <option value="Orus">Orus — Tactical / Combat (Firm Male)</option>
+              <option value="Sadaltager">Sadaltager — Lab Assistant (Knowledgeable Male)</option>
+              <option value="Kore">Kore — F.R.I.D.A.Y. Mode (Firm Female)</option>
+              <option value="Fenrir">Fenrir — Energetic (Male)</option>
+            </select>
+          </div>
+
+          <button id="toggleLiveBtn">⚡ INITIATE LIVE UPLINK</button>
+          <div class="status-log" id="statusLog">
+            <b>J.A.R.V.I.S.:</b> All systems nominal, sir. Press Initiate Live Uplink when ready.
+          </div>
+          <a id="launchBtn" class="launch-btn" href="#" target="_blank">⚡ LAUNCH</a>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div>
+        <div class="hud-panel">
+          <div class="hud-title"><span>Armor &amp; Protocol</span><span class="hud-code">MK.85</span></div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:1.85rem; font-family:'Orbitron',sans-serif; color:var(--accent); text-shadow:0 0 12px rgba(var(--accent-rgb),0.6);">100%</div>
+              <div style="font-size:0.72rem; letter-spacing:2px;">INTEGRITY</div>
+            </div>
+            <div style="text-align:right;">
+              <div id="protocolBadge" style="color:var(--accent); font-weight:700; font-family:'Orbitron',sans-serif; font-size:0.82rem;">● STANDARD</div>
+              <div id="suitStatus" style="font-size:0.8rem; color:#cceeff; margin-top:4px;">MARK 85 — STANDBY</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-panel">
+          <div class="hud-title"><span>Mission Objectives</span><span class="hud-code">OBJ.04</span></div>
+          <div id="taskList"></div>
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <input type="text" id="newTaskInput" placeholder="+ Add objective..." />
+            <button id="addTaskBtn">ADD</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- STATE ---
+    const THEMES = {
+      STANDARD: { accent: "#00e5ff", rgb: "0, 229, 255", bg: "#07192b", sub: "AI CORE ONLINE", suit: "MARK 85 — STANDBY" },
+      COMBAT:   { accent: "#ff3b3b", rgb: "255, 59, 59", bg: "#2b0707", sub: "HOUSE PARTY PROTOCOL", suit: "WEAPONS & THRUSTERS HOT" },
+      STEALTH:  { accent: "#a855f7", rgb: "168, 85, 247", bg: "#17082b", sub: "STEALTH MODE ACTIVE", suit: "LOW-SIGNATURE CLOAK" }
+    };
+    let tasks = JSON.parse(localStorage.getItem("jarvis_tasks") || "null") || [
+      { text: "Run system diagnostics", done: true },
+      { text: "Calibrate live voice core", done: false }
+    ];
+    let ws = null, micStream = null, captureCtx = null, playbackCtx = null;
+    let analyser = null, nextPlayTime = 0, activeSources = [];
+
+    // --- SCI-FI UI SFX ---
+    function playChime(freq = 880, duration = 0.08) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch {}
+    }
+
+    // --- CLOCK & BATTERY ---
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockTime").textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById("clockDate").textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    if (navigator.getBattery) {
+      navigator.getBattery().then(b => {
+        const updateBat = () => {
+          document.getElementById("batteryVal").textContent = `${Math.round(b.level * 100)}% ${b.charging ? "CHARGING" : "NOMINAL"}`;
+        };
+        updateBat();
+        b.addEventListener("levelchange", updateBat);
+        b.addEventListener("chargingchange", updateBat);
+      });
+    }
+
+    // --- REAL-TIME CANVAS VISUALIZER ---
+    const canvas = document.getElementById("visualizer");
+    const cctx = canvas.getContext("2d");
+    function drawVisualizer() {
+      requestAnimationFrame(drawVisualizer);
+      const w = canvas.width = canvas.clientWidth;
+      const h = canvas.height = canvas.clientHeight;
+      cctx.clearRect(0, 0, w, h);
+
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#00e5ff";
+      const bars = 28;
+      const barW = (w / bars) - 3;
+
+      if (analyser) {
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(data);
+        for (let i = 0; i < bars; i++) {
+          const val = data[i * 2] || 0;
+          const barH = Math.max(4, (val / 255) * (h - 6));
+          cctx.fillStyle = accent;
+          cctx.shadowColor = accent;
+          cctx.shadowBlur = 8;
+          cctx.fillRect(i * (barW + 3), (h - barH) / 2, barW, barH);
+        }
+      } else {
+        const t = Date.now() / 450;
+        for (let i = 0; i < bars; i++) {
+          const barH = 4 + Math.abs(Math.sin(t + i * 0.35)) * 10;
+          cctx.fillStyle = accent;
+          cctx.globalAlpha = 0.35;
+          cctx.fillRect(i * (barW + 3), (h - barH) / 2, barW, barH);
+        }
+        cctx.globalAlpha = 1;
+      }
+    }
+    drawVisualizer();
+
+    // --- WEATHER ---
+    async function loadWeather(city) {
+      try {
+        const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`).then(r => r.json());
+        if (!geo.results || !geo.results.length) return `Could not find weather for ${city}.`;
+        const loc = geo.results[0];
+        const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`).then(r => r.json());
+        const c = w.current;
+        document.getElementById("weatherTitle").textContent = `Environment — ${loc.name}, ${loc.country_code || ""}`;
+        document.getElementById("wTemp").textContent = `${Math.round(c.temperature_2m)}°C`;
+        document.getElementById("wHum").textContent = `${c.relative_humidity_2m}%`;
+        document.getElementById("wWind").textContent = `${Math.round(c.wind_speed_10m)} km/h`;
+        return `Weather in ${loc.name}: ${Math.round(c.temperature_2m)}°C, ${c.relative_humidity_2m}% humidity, wind ${Math.round(c.wind_speed_10m)} km/h.`;
+      } catch {
+        return `Unable to reach weather telemetry for ${city}.`;
+      }
+    }
+    loadWeather("Mysuru");
+
+   

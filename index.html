@@ -3,309 +3,404 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>J.A.R.V.I.S. LIVE HUD</title>
+  <title>J.A.R.V.I.S. // MARK 85 HUD</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --accent: #00e5ff;
       --accent-rgb: 0, 229, 255;
-      --bg-center: #081828;
+      --bg-center: #07192b;
+      --panel-bg: rgba(4, 15, 26, 0.78);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at center, var(--bg-center) 0%, #03070e 85%);
-      color: #e2f7ff;
+      background: radial-gradient(circle at center, var(--bg-center) 0%, #02050a 85%);
+      color: #dff6ff;
       font-family: 'Rajdhani', sans-serif;
-      padding: 16px;
+      padding: 18px;
+      overflow-x: hidden;
+      position: relative;
       transition: background 0.5s ease;
     }
-    .clock-box {
-      text-align: center;
-      font-family: 'Orbitron', sans-serif;
-      margin-bottom: 16px;
+
+    /* Futuristic Cyber-Grid & Scanline Overlays */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(var(--accent-rgb), 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--accent-rgb), 0.05) 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none;
+      z-index: 0;
     }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* Corner Viewport Brackets */
+    .hud-frame {
+      position: relative;
+      z-index: 1;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .corner {
+      position: fixed;
+      width: 26px;
+      height: 26px;
+      border-color: var(--accent);
+      border-style: solid;
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 10;
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.4);
+    }
+    .c-tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+    .c-tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+    .c-bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+    .c-br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+    /* Top Telemetry Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.35);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      font-family: 'Orbitron', sans-serif;
+    }
+    .sys-tag {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: var(--accent);
+      opacity: 0.85;
+    }
+    .clock-box { text-align: center; }
     .clock-time {
-      font-size: 2.1rem;
+      font-size: 2rem;
       font-weight: 800;
       color: #fff;
-      text-shadow: 0 0 16px var(--accent);
+      letter-spacing: 3px;
+      text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.85);
     }
     .clock-date {
-      font-size: 0.8rem;
+      font-size: 0.72rem;
       letter-spacing: 3px;
       color: var(--accent);
       text-transform: uppercase;
     }
+
+    /* Main Grid */
     .hud-grid {
       display: grid;
-      grid-template-columns: 1fr 1.6fr 1fr;
-      gap: 16px;
-      max-width: 1320px;
-      margin: 0 auto;
+      grid-template-columns: 1fr 1.55fr 1fr;
+      gap: 18px;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       .hud-grid { grid-template-columns: 1fr; }
       .center-col { order: -1; }
+      .sys-tag { display: none; }
+      .top-bar { justify-content: center; }
     }
+
+    /* Chamfered Stark Panels */
     .hud-panel {
-      background: rgba(6, 18, 30, 0.72);
-      border: 1px solid rgba(var(--accent-rgb), 0.48);
-      border-radius: 10px;
+      position: relative;
+      background: var(--panel-bg);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
       padding: 14px 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.16), inset 0 0 12px rgba(var(--accent-rgb), 0.08);
-      backdrop-filter: blur(8px);
+      margin-bottom: 16px;
+      box-shadow: inset 0 0 18px rgba(var(--accent-rgb), 0.08);
+      backdrop-filter: blur(10px);
+    }
+    .hud-panel::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent 65%);
+      opacity: 0.8;
     }
     .hud-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       letter-spacing: 2px;
       color: var(--accent);
-      border-bottom: 1px solid rgba(var(--accent-rgb), 0.3);
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.25);
       padding-bottom: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       text-transform: uppercase;
     }
-    /* Arc Reactor */
+    .hud-code { font-size: 0.62rem; opacity: 0.6; }
+
+    /* Multi-Ring Arc Reactor */
     .reactor-wrap {
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 230px;
+      height: 250px;
       position: relative;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+    .ring-ticks {
+      width: 236px; height: 236px;
+      border: 1px dotted rgba(var(--accent-rgb), 0.45);
+      animation: spin 28s linear infinite;
+    }
     .ring-outer {
-      width: 205px; height: 205px;
+      width: 210px; height: 210px;
       border-top: 3px solid var(--accent);
       border-bottom: 3px solid var(--accent);
-      box-shadow: 0 0 25px rgba(var(--accent-rgb), 0.5);
-      animation: spin 10s linear infinite;
+      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.45);
+      animation: spin 9s linear infinite;
     }
     .ring-mid {
-      width: 158px; height: 158px;
+      width: 168px; height: 168px;
       border-left: 3px dashed var(--accent);
       border-right: 3px dashed var(--accent);
-      animation: spin-rev 7s linear infinite;
+      animation: spin-rev 6.5s linear infinite;
+    }
+    .ring-sub {
+      width: 136px; height: 136px;
+      border-top: 2px solid rgba(var(--accent-rgb), 0.6);
+      border-right: 2px solid rgba(var(--accent-rgb), 0.6);
+      animation: spin 4s linear infinite;
     }
     .ring-inner {
       width: 112px; height: 112px;
       border: 2px solid var(--accent);
-      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.3) 0%, rgba(10,15,25,0.8) 75%);
-      box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.75);
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.32) 0%, rgba(4,12,22,0.92) 78%);
+      box-shadow: 0 0 32px rgba(var(--accent-rgb), 0.75), inset 0 0 18px rgba(var(--accent-rgb), 0.5);
       display: flex; flex-direction: column; justify-content: center; align-items: center;
       font-family: 'Orbitron', sans-serif;
       text-align: center;
-      animation: pulse 2.4s ease-in-out infinite;
+      animation: pulse 2.2s ease-in-out infinite;
     }
-    .core-name { font-size: 0.9rem; font-weight: 800; color: #fff; letter-spacing: 2px; }
-    .core-sub { font-size: 0.52rem; color: var(--accent); letter-spacing: 1px; margin-top: 4px; padding: 0 6px; }
+    .core-name { font-size: 0.92rem; font-weight: 800; color: #fff; letter-spacing: 2px; }
+    .core-sub { font-size: 0.52rem; color: var(--accent); letter-spacing: 1.2px; margin-top: 4px; padding: 0 6px; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
     @keyframes spin-rev { 100% { transform: rotate(-360deg); } }
     @keyframes pulse {
       0%, 100% { transform: scale(1); box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.55); }
-      50% { transform: scale(1.06); box-shadow: 0 0 40px rgba(var(--accent-rgb), 0.95); }
+      50% { transform: scale(1.05); box-shadow: 0 0 42px rgba(var(--accent-rgb), 0.95); }
     }
+
     /* Controls */
     .controls { display: flex; flex-direction: column; gap: 10px; }
     .api-row, .voice-row { display: flex; gap: 8px; align-items: center; }
     .voice-label {
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       letter-spacing: 1.5px;
       color: var(--accent);
       white-space: nowrap;
     }
     input[type="password"], input[type="text"], select {
       flex: 1;
-      background: rgba(4, 14, 24, 0.9);
+      background: rgba(3, 12, 22, 0.9);
       border: 1px solid rgba(var(--accent-rgb), 0.45);
-      border-radius: 8px;
       color: #fff;
       padding: 10px 12px;
       font-family: 'Rajdhani', sans-serif;
       font-size: 1rem;
       outline: none;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
     }
-    select option {
-      background: #06121e;
-      color: #e2f7ff;
-    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.35); }
+    select option { background: #04101c; color: #e2f7ff; }
+
     button {
-      background: rgba(var(--accent-rgb), 0.18);
+      background: rgba(var(--accent-rgb), 0.16);
       border: 1px solid var(--accent);
       color: #fff;
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.8rem;
-      letter-spacing: 1.5px;
+      font-size: 0.78rem;
+      letter-spacing: 1.6px;
       padding: 11px 16px;
-      border-radius: 8px;
       cursor: pointer;
-      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.3);
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
       transition: 0.2s;
+      text-shadow: 0 0 8px rgba(var(--accent-rgb), 0.6);
     }
-    button:hover { background: rgba(var(--accent-rgb), 0.35); }
+    button:hover { background: rgba(var(--accent-rgb), 0.34); transform: translateY(-1px); }
     button.live-active {
-      background: rgba(255, 59, 59, 0.25);
+      background: rgba(255, 59, 59, 0.28);
       border-color: #ff3b3b;
-      box-shadow: 0 0 16px rgba(255, 59, 59, 0.5);
+      box-shadow: 0 0 18px rgba(255, 59, 59, 0.45);
     }
+
     .status-log {
-      background: rgba(5, 15, 28, 0.85);
-      border-left: 4px solid var(--accent);
-      border-radius: 6px;
+      background: rgba(3, 12, 22, 0.88);
+      border-left: 3px solid var(--accent);
       padding: 12px 14px;
       font-size: 1rem;
-      min-height: 56px;
+      min-height: 58px;
       line-height: 1.4;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
     }
     .launch-btn {
       display: none;
       text-align: center;
       padding: 11px;
       border: 1px solid var(--accent);
-      border-radius: 8px;
-      background: rgba(var(--accent-rgb), 0.2);
+      background: rgba(var(--accent-rgb), 0.22);
       color: #fff;
       text-decoration: none;
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.82rem;
-      letter-spacing: 1px;
-      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.4);
+      font-size: 0.8rem;
+      letter-spacing: 1.5px;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
     }
-    .wave { display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; }
-    .wave span {
-      width: 4px; height: 8px; background: var(--accent); border-radius: 3px;
-      box-shadow: 0 0 8px var(--accent); transition: height 0.1s;
+
+    /* Telemetry Rows & Visualizer */
+    .tel-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(var(--accent-rgb), 0.14);
+      font-size: 0.95rem;
     }
-    .wave.active span { animation: waveAnim 0.8s ease-in-out infinite; }
-    .wave.active span:nth-child(2) { animation-delay: 0.1s; }
-    .wave.active span:nth-child(3) { animation-delay: 0.2s; }
-    .wave.active span:nth-child(4) { animation-delay: 0.3s; }
-    .wave.active span:nth-child(5) { animation-delay: 0.4s; }
-    .wave.active span:nth-child(6) { animation-delay: 0.25s; }
-    .wave.active span:nth-child(7) { animation-delay: 0.15s; }
-    @keyframes waveAnim {
-      0%, 100% { height: 8px; opacity: 0.5; }
-      50% { height: 32px; opacity: 1; }
-    }
-    .weather-grid { display: flex; justify-content: space-between; font-size: 1.15rem; }
-    .weather-label { font-size: 0.72rem; color: var(--accent); letter-spacing: 1px; }
+    .tel-row:last-child { border-bottom: none; }
+    .tel-val { color: var(--accent); font-weight: 700; font-family: 'Orbitron', sans-serif; font-size: 0.78rem; }
+    canvas#visualizer { width: 100%; height: 58px; display: block; }
+
+    .weather-grid { display: flex; justify-content: space-between; font-size: 1.2rem; }
+    .weather-label { font-size: 0.7rem; color: var(--accent); letter-spacing: 1.2px; }
     .task-item {
       display: flex; align-items: center; gap: 10px;
-      padding: 6px 0; border-bottom: 1px solid rgba(var(--accent-rgb), 0.14);
+      padding: 7px 0; border-bottom: 1px solid rgba(var(--accent-rgb), 0.14);
       font-size: 1rem;
     }
-    .task-item.done span { text-decoration: line-through; opacity: 0.55; }
+    .task-item.done span { text-decoration: line-through; opacity: 0.5; }
     .task-item input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
   </style>
 </head>
 <body>
-  <div class="clock-box">
-    <div class="clock-time" id="clockTime">--:--</div>
-    <div class="clock-date" id="clockDate">INITIALIZING...</div>
-  </div>
+  <div class="corner c-tl"></div>
+  <div class="corner c-tr"></div>
+  <div class="corner c-bl"></div>
+  <div class="corner c-br"></div>
 
-  <div class="hud-grid">
-    <!-- LEFT COLUMN -->
-    <div>
-      <div class="hud-panel">
-        <div class="hud-title">Live Telemetry</div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-          <span>LINK STATUS</span><span id="connStatus" style="color:var(--accent); font-weight:700;">STANDBY</span>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-          <span>MODEL</span><span>GEMINI LIVE 1</span>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-          <span>WEB SEARCH</span><span style="color:var(--accent);">GROUNDED</span>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-          <span>VOICE PROFILE</span><span id="activeVoiceLabel" style="color:var(--accent);">CHARON (UK)</span>
-        </div>
-        <div style="display:flex; justify-content:space-between;">
-          <span>AUDIO STREAM</span><span>16kHz IN / 24kHz OUT</span>
-        </div>
+  <div class="hud-frame">
+    <div class="top-bar">
+      <div class="sys-tag">STARK INDUSTRIES // OS v8.5</div>
+      <div class="clock-box">
+        <div class="clock-time" id="clockTime">--:--:--</div>
+        <div class="clock-date" id="clockDate">INITIALIZING...</div>
       </div>
-
-      <div class="hud-panel">
-        <div class="hud-title" id="weatherTitle">Environment — Mysuru</div>
-        <div class="weather-grid">
-          <div><b id="wTemp">--°C</b><div class="weather-label">TEMP</div></div>
-          <div><b id="wHum">--%</b><div class="weather-label">HUMIDITY</div></div>
-          <div><b id="wWind">-- km/h</b><div class="weather-label">WIND</div></div>
-        </div>
-      </div>
-
-      <div class="hud-panel">
-        <div class="hud-title">Voice Core Frequency</div>
-        <div class="wave" id="waveBar">
-          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-        </div>
-      </div>
+      <div class="sys-tag" id="topRightStatus">SECURE LINK // READY</div>
     </div>
 
-    <!-- CENTER COLUMN -->
-    <div class="center-col">
-      <div class="reactor-wrap">
-        <div class="ring ring-outer"></div>
-        <div class="ring ring-mid"></div>
-        <div class="ring ring-inner">
-          <div class="core-name" id="coreName">J.A.R.V.I.S.</div>
-          <div class="core-sub" id="coreSub">LIVE CORE STANDBY</div>
-        </div>
-      </div>
-
-      <div class="controls">
-        <div class="api-row">
-          <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key (saved locally on your device)" />
-          <button id="saveKeyBtn">SAVE KEY</button>
+    <div class="hud-grid">
+      <!-- LEFT COLUMN -->
+      <div>
+        <div class="hud-panel">
+          <div class="hud-title"><span>Live Telemetry</span><span class="hud-code">SYS.01</span></div>
+          <div class="tel-row"><span>LINK STATUS</span><span id="connStatus" class="tel-val">STANDBY</span></div>
+          <div class="tel-row"><span>NEURAL CORE</span><span class="tel-val">GEMINI LIVE 1</span></div>
+          <div class="tel-row"><span>WEB GROUNDING</span><span class="tel-val">ONLINE</span></div>
+          <div class="tel-row"><span>VOICE PROFILE</span><span id="activeVoiceLabel" class="tel-val">CHARON (UK)</span></div>
+          <div class="tel-row"><span>POWER CELL</span><span id="batteryVal" class="tel-val">100% OPTIMAL</span></div>
         </div>
 
-        <div class="voice-row">
-          <span class="voice-label">VOICE CORE:</span>
-          <select id="voiceSelect">
-            <option value="Charon">Charon — Classic J.A.R.V.I.S. (Calm British Male)</option>
-            <option value="Algieba">Algieba — Smooth Butler (British Male)</option>
-            <option value="Orus">Orus — Tactical / Combat (Firm Male)</option>
-            <option value="Sadaltager">Sadaltager — Lab Assistant (Knowledgeable Male)</option>
-            <option value="Kore">Kore — F.R.I.D.A.Y. Mode (Firm Female)</option>
-            <option value="Fenrir">Fenrir — Energetic (Male)</option>
-          </select>
-        </div>
-
-        <button id="toggleLiveBtn">⚡ CONNECT &amp; START LIVE CONVERSATION</button>
-        <div class="status-log" id="statusLog">
-          <b>J.A.R.V.I.S.:</b> Standing by, sir. Select a voice core and press Connect to begin a live session.
-        </div>
-        <a id="launchBtn" class="launch-btn" href="#" target="_blank">⚡ LAUNCH</a>
-      </div>
-    </div>
-
-    <!-- RIGHT COLUMN -->
-    <div>
-      <div class="hud-panel">
-        <div class="hud-title">AI Core &amp; Suit Status</div>
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <div style="font-size:1.8rem; font-family:'Orbitron',sans-serif; color:var(--accent);">100%</div>
-            <div style="font-size:0.75rem; letter-spacing:2px;">OPTIMAL</div>
-          </div>
-          <div style="text-align:right;">
-            <div id="protocolBadge" style="color:var(--accent); font-weight:700;">● STANDARD</div>
-            <div id="suitStatus" style="font-size:0.78rem; color:#cceeff;">MARK 85 — STANDBY</div>
+        <div class="hud-panel">
+          <div class="hud-title"><span id="weatherTitle">Environment — Mysuru</span><span class="hud-code">ENV.02</span></div>
+          <div class="weather-grid">
+            <div><b id="wTemp">--°C</b><div class="weather-label">TEMP</div></div>
+            <div><b id="wHum">--%</b><div class="weather-label">HUMIDITY</div></div>
+            <div><b id="wWind">-- km/h</b><div class="weather-label">WIND</div></div>
           </div>
         </div>
+
+        <div class="hud-panel">
+          <div class="hud-title"><span>Acoustic Spectrum</span><span class="hud-code">AUD.03</span></div>
+          <canvas id="visualizer"></canvas>
+        </div>
       </div>
 
-      <div class="hud-panel">
-        <div class="hud-title">Daily Objectives</div>
-        <div id="taskList"></div>
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <input type="text" id="newTaskInput" placeholder="+ Add objective..." />
-          <button id="addTaskBtn">ADD</button>
+      <!-- CENTER COLUMN -->
+      <div class="center-col">
+        <div class="reactor-wrap">
+          <div class="ring ring-ticks"></div>
+          <div class="ring ring-outer"></div>
+          <div class="ring ring-mid"></div>
+          <div class="ring ring-sub"></div>
+          <div class="ring ring-inner">
+            <div class="core-name" id="coreName">J.A.R.V.I.S.</div>
+            <div class="core-sub" id="coreSub">LIVE CORE STANDBY</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="api-row">
+            <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key (stored locally)" />
+            <button id="saveKeyBtn">SAVE KEY</button>
+          </div>
+
+          <div class="voice-row">
+            <span class="voice-label">VOICE CORE:</span>
+            <select id="voiceSelect">
+              <option value="Charon">Charon — Classic J.A.R.V.I.S. (Calm British Male)</option>
+              <option value="Algieba">Algieba — Smooth Butler (British Male)</option>
+              <option value="Orus">Orus — Tactical / Combat (Firm Male)</option>
+              <option value="Sadaltager">Sadaltager — Lab Assistant (Knowledgeable Male)</option>
+              <option value="Kore">Kore — F.R.I.D.A.Y. Mode (Firm Female)</option>
+              <option value="Fenrir">Fenrir — Energetic (Male)</option>
+            </select>
+          </div>
+
+          <button id="toggleLiveBtn">⚡ INITIATE LIVE UPLINK</button>
+          <div class="status-log" id="statusLog">
+            <b>J.A.R.V.I.S.:</b> All systems nominal, sir. Press Initiate Live Uplink when ready.
+          </div>
+          <a id="launchBtn" class="launch-btn" href="#" target="_blank">⚡ LAUNCH</a>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div>
+        <div class="hud-panel">
+          <div class="hud-title"><span>Armor &amp; Protocol</span><span class="hud-code">MK.85</span></div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:1.85rem; font-family:'Orbitron',sans-serif; color:var(--accent); text-shadow:0 0 12px rgba(var(--accent-rgb),0.6);">100%</div>
+              <div style="font-size:0.72rem; letter-spacing:2px;">INTEGRITY</div>
+            </div>
+            <div style="text-align:right;">
+              <div id="protocolBadge" style="color:var(--accent); font-weight:700; font-family:'Orbitron',sans-serif; font-size:0.82rem;">● STANDARD</div>
+              <div id="suitStatus" style="font-size:0.8rem; color:#cceeff; margin-top:4px;">MARK 85 — STANDBY</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-panel">
+          <div class="hud-title"><span>Mission Objectives</span><span class="hud-code">OBJ.04</span></div>
+          <div id="taskList"></div>
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <input type="text" id="newTaskInput" placeholder="+ Add objective..." />
+            <button id="addTaskBtn">ADD</button>
+          </div>
         </div>
       </div>
     </div>
@@ -314,31 +409,92 @@
   <script>
     // --- STATE ---
     const THEMES = {
-      STANDARD: { accent: "#00e5ff", rgb: "0, 229, 255", bg: "#081828", sub: "AI CORE ONLINE", suit: "MARK 85 — STANDBY" },
-      COMBAT:   { accent: "#ff3b3b", rgb: "255, 59, 59", bg: "#2a0808", sub: "HOUSE PARTY PROTOCOL", suit: "WEAPONS & THRUSTERS HOT" },
-      STEALTH:  { accent: "#a855f7", rgb: "168, 85, 247", bg: "#160a28", sub: "STEALTH MODE ACTIVE", suit: "LOW-SIGNATURE CLOAK" }
+      STANDARD: { accent: "#00e5ff", rgb: "0, 229, 255", bg: "#07192b", sub: "AI CORE ONLINE", suit: "MARK 85 — STANDBY" },
+      COMBAT:   { accent: "#ff3b3b", rgb: "255, 59, 59", bg: "#2b0707", sub: "HOUSE PARTY PROTOCOL", suit: "WEAPONS & THRUSTERS HOT" },
+      STEALTH:  { accent: "#a855f7", rgb: "168, 85, 247", bg: "#17082b", sub: "STEALTH MODE ACTIVE", suit: "LOW-SIGNATURE CLOAK" }
     };
     let tasks = JSON.parse(localStorage.getItem("jarvis_tasks") || "null") || [
       { text: "Run system diagnostics", done: true },
       { text: "Calibrate live voice core", done: false }
     ];
-    let ws = null;
-    let micStream = null;
-    let captureCtx = null;
-    let playbackCtx = null;
-    let nextPlayTime = 0;
-    let activeSources = [];
+    let ws = null, micStream = null, captureCtx = null, playbackCtx = null;
+    let analyser = null, nextPlayTime = 0, activeSources = [];
 
-    // --- CLOCK ---
+    // --- SCI-FI UI SFX ---
+    function playChime(freq = 880, duration = 0.08) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch {}
+    }
+
+    // --- CLOCK & BATTERY ---
     function updateClock() {
       const now = new Date();
-      document.getElementById("clockTime").textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById("clockTime").textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       document.getElementById("clockDate").textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     }
     setInterval(updateClock, 1000);
     updateClock();
 
-    // --- WEATHER (Open-Meteo) ---
+    if (navigator.getBattery) {
+      navigator.getBattery().then(b => {
+        const updateBat = () => {
+          document.getElementById("batteryVal").textContent = `${Math.round(b.level * 100)}% ${b.charging ? "CHARGING" : "NOMINAL"}`;
+        };
+        updateBat();
+        b.addEventListener("levelchange", updateBat);
+        b.addEventListener("chargingchange", updateBat);
+      });
+    }
+
+    // --- REAL-TIME CANVAS VISUALIZER ---
+    const canvas = document.getElementById("visualizer");
+    const cctx = canvas.getContext("2d");
+    function drawVisualizer() {
+      requestAnimationFrame(drawVisualizer);
+      const w = canvas.width = canvas.clientWidth;
+      const h = canvas.height = canvas.clientHeight;
+      cctx.clearRect(0, 0, w, h);
+
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#00e5ff";
+      const bars = 28;
+      const barW = (w / bars) - 3;
+
+      if (analyser) {
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(data);
+        for (let i = 0; i < bars; i++) {
+          const val = data[i * 2] || 0;
+          const barH = Math.max(4, (val / 255) * (h - 6));
+          cctx.fillStyle = accent;
+          cctx.shadowColor = accent;
+          cctx.shadowBlur = 8;
+          cctx.fillRect(i * (barW + 3), (h - barH) / 2, barW, barH);
+        }
+      } else {
+        const t = Date.now() / 450;
+        for (let i = 0; i < bars; i++) {
+          const barH = 4 + Math.abs(Math.sin(t + i * 0.35)) * 10;
+          cctx.fillStyle = accent;
+          cctx.globalAlpha = 0.35;
+          cctx.fillRect(i * (barW + 3), (h - barH) / 2, barW, barH);
+        }
+        cctx.globalAlpha = 1;
+      }
+    }
+    drawVisualizer();
+
+    // --- WEATHER ---
     async function loadWeather(city) {
       try {
         const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`).then(r => r.json());
@@ -357,271 +513,4 @@
     }
     loadWeather("Mysuru");
 
-    // --- OBJECTIVES ---
-    function renderTasks() {
-      localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
-      const el = document.getElementById("taskList");
-      el.innerHTML = "";
-      tasks.forEach((t, i) => {
-        const row = document.createElement("div");
-        row.className = "task-item" + (t.done ? " done" : "");
-        row.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""} /><span>${t.text}</span>`;
-        row.querySelector("input").addEventListener("change", (e) => {
-          tasks[i].done = e.target.checked;
-          renderTasks();
-        });
-        el.appendChild(row);
-      });
-    }
-    renderTasks();
-    document.getElementById("addTaskBtn").onclick = () => {
-      const inp = document.getElementById("newTaskInput");
-      if (inp.value.trim()) { tasks.push({ text: inp.value.trim(), done: false }); inp.value = ""; renderTasks(); }
-    };
-
-    // --- PROTOCOL THEME ---
-    function setProtocol(mode) {
-      const m = THEMES[mode?.toUpperCase()] ? mode.toUpperCase() : "STANDARD";
-      const t = THEMES[m];
-      document.documentElement.style.setProperty("--accent", t.accent);
-      document.documentElement.style.setProperty("--accent-rgb", t.rgb);
-      document.documentElement.style.setProperty("--bg-center", t.bg);
-      document.getElementById("coreSub").textContent = t.sub;
-      document.getElementById("protocolBadge").textContent = `● ${m}`;
-      document.getElementById("suitStatus").textContent = t.suit;
-      return `HUD switched to ${m} protocol.`;
-    }
-
-    function setLaunchLink(label, url) {
-      const btn = document.getElementById("launchBtn");
-      btn.textContent = `⚡ ${label}`;
-      btn.href = url;
-      btn.style.display = "block";
-    }
-
-    // --- API KEY & VOICE STORAGE ---
-    const keyInput = document.getElementById("apiKeyInput");
-    keyInput.value = localStorage.getItem("jarvis_gemini_key") || "";
-    document.getElementById("saveKeyBtn").onclick = () => {
-      localStorage.setItem("jarvis_gemini_key", keyInput.value.trim());
-      logStatus("API key saved locally on this device, sir.");
-    };
-
-    const voiceSelect = document.getElementById("voiceSelect");
-    voiceSelect.value = localStorage.getItem("jarvis_voice") || "Charon";
-
-    function updateVoiceUI() {
-      const v = voiceSelect.value;
-      localStorage.setItem("jarvis_voice", v);
-      const isFriday = v === "Kore";
-      document.getElementById("coreName").textContent = isFriday ? "F.R.I.D.A.Y." : "J.A.R.V.I.S.";
-      document.getElementById("activeVoiceLabel").textContent = `${v.toUpperCase()} (${isFriday ? "IE" : "UK"})`;
-    }
-    updateVoiceUI();
-
-    voiceSelect.onchange = () => {
-      updateVoiceUI();
-      if (ws) {
-        logStatus(`Switching voice core to ${voiceSelect.value} and reconnecting...`);
-        stopLive();
-        setTimeout(startLive, 300);
-      } else {
-        logStatus(`Voice core set to ${voiceSelect.value}. Press Connect when ready, sir.`);
-      }
-    };
-
-    function logStatus(msg) {
-      const persona = voiceSelect.value === "Kore" ? "F.R.I.D.A.Y." : "J.A.R.V.I.S.";
-      document.getElementById("statusLog").innerHTML = `<b>${persona}:</b> ${msg}`;
-    }
-
-    // --- AUDIO HELPERS (16kHz PCM IN, 24kHz PCM OUT) ---
-    function floatTo16BitPCM(float32Array) {
-      const buffer = new ArrayBuffer(float32Array.length * 2);
-      const view = new DataView(buffer);
-      for (let i = 0; i < float32Array.length; i++) {
-        const s = Math.max(-1, Math.min(1, float32Array[i]));
-        view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-      }
-      return new Uint8Array(buffer);
-    }
-
-    function bytesToBase64(bytes) {
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-      return btoa(binary);
-    }
-
-    function playPCM24k(base64Data) {
-      if (!playbackCtx) playbackCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
-      const binary = atob(base64Data);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      const int16 = new Int16Array(bytes.buffer);
-      const float32 = new Float32Array(int16.length);
-      for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
-
-      const audioBuf = playbackCtx.createBuffer(1, float32.length, 24000);
-      audioBuf.getChannelData(0).set(float32);
-      const src = playbackCtx.createBufferSource();
-      src.buffer = audioBuf;
-      src.connect(playbackCtx.destination);
-
-      const now = playbackCtx.currentTime;
-      if (nextPlayTime < now) nextPlayTime = now + 0.04;
-      src.start(nextPlayTime);
-      nextPlayTime += audioBuf.duration;
-      activeSources.push(src);
-      src.onended = () => { activeSources = activeSources.filter(s => s !== src); };
-    }
-
-    function stopPlayback() {
-      activeSources.forEach(s => { try { s.stop(); } catch {} });
-      activeSources = [];
-      nextPlayTime = 0;
-    }
-
-    // --- TOOL EXECUTION ---
-    async function handleToolCalls(functionCalls) {
-      const responses = [];
-      for (const call of functionCalls) {
-        let result = "Done.";
-        const args = call.args || {};
-        if (call.name === "set_hud_protocol") {
-          result = setProtocol(args.mode);
-        } else if (call.name === "add_objective") {
-          tasks.push({ text: args.task_name, done: false });
-          renderTasks();
-          result = `Added '${args.task_name}' to Daily Objectives.`;
-        } else if (call.name === "complete_objective") {
-          const match = tasks.find(t => t.text.toLowerCase().includes((args.keyword || "").toLowerCase()));
-          if (match) { match.done = true; renderTasks(); result = `Marked '${match.text}' as complete.`; }
-          else result = `No objective matching '${args.keyword}' found.`;
-        } else if (call.name === "initiate_clean_slate_protocol") {
-          const before = tasks.length;
-          tasks = tasks.filter(t => !t.done);
-          renderTasks();
-          document.getElementById("launchBtn").style.display = "none";
-          result = `Clean Slate complete. Purged ${before - tasks.length} completed objectives.`;
-        } else if (call.name === "check_city_weather") {
-          result = await loadWeather(args.city_name || "Mysuru");
-        } else if (call.name === "drop_the_needle") {
-          const q = (args.query || "").trim();
-          const url = q ? `https://music.youtube.com/search?q=${encodeURIComponent(q)}` : "https://music.youtube.com";
-          setLaunchLink(q ? `PLAY MUSIC: ${q.toUpperCase()}` : "LAUNCH YOUTUBE MUSIC", url);
-          result = `YouTube Music button queued for ${q || "playback"}.`;
-        }
-        responses.push({ id: call.id, name: call.name, response: { result } });
-      }
-      ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
-    }
-
-    // --- GEMINI LIVE WEBSOCKET ---
-    async function startLive() {
-      const apiKey = keyInput.value.trim();
-      if (!apiKey) { alert("Please paste your Gemini API key first."); return; }
-      localStorage.setItem("jarvis_gemini_key", apiKey);
-
-      const selectedVoice = voiceSelect.value;
-      const isFriday = selectedVoice === "Kore";
-      const personaPrompt = isFriday
-        ? "You are F.R.I.D.A.Y. from Iron Man. Speak in a sharp, confident Irish accent and address the user as 'boss'. Be witty and concise (1-2 sentences). Always call the matching tool when the user commands a HUD protocol, weather check, objective update, Clean Slate, or music. Use Google Search for recent news, live scores, or current events."
-        : "You are J.A.R.V.I.S. from Iron Man. Speak in a calm, refined British butler accent and address the user as 'sir'. Be composed, witty, and concise (1-2 sentences). Always call the matching tool when the user commands a HUD protocol, weather check, objective update, Clean Slate, or music. Use Google Search for recent news, live scores, or current events.";
-
-      const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
-      ws = new WebSocket(url);
-
-      ws.onopen = async () => {
-        document.getElementById("connStatus").textContent = "LIVE";
-        document.getElementById("coreSub").textContent = "LISTENING LIVE";
-        document.getElementById("waveBar").classList.add("active");
-        const btn = document.getElementById("toggleLiveBtn");
-        btn.textContent = "■ DISCONNECT LIVE SESSION";
-        btn.classList.add("live-active");
-        logStatus(`Live channel open on ${selectedVoice} voice core with Google Search active. Speak whenever you're ready.`);
-
-        // 1. Send Setup Handshake
-        ws.send(JSON.stringify({
-          setup: {
-            model: "models/gemini-live-1",
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: { prebuiltVoiceConfig: { voiceName: selectedVoice } },
-                languageCode: "en-GB"
-              }
-            },
-            systemInstruction: {
-              parts: [{ text: personaPrompt }]
-            },
-            tools: [
-              { googleSearch: {} },
-              {
-                functionDeclarations: [
-                  { name: "set_hud_protocol", description: "Switch HUD mode to STANDARD, COMBAT (House Party Protocol), or STEALTH.", parameters: { type: "OBJECT", properties: { mode: { type: "STRING" } }, required: ["mode"] } },
-                  { name: "add_objective", description: "Add a new task to Daily Objectives.", parameters: { type: "OBJECT", properties: { task_name: { type: "STRING" } }, required: ["task_name"] } },
-                  { name: "complete_objective", description: "Mark an objective complete by keyword.", parameters: { type: "OBJECT", properties: { keyword: { type: "STRING" } }, required: ["keyword"] } },
-                  { name: "initiate_clean_slate_protocol", description: "Clear completed objectives and active launch buttons.", parameters: { type: "OBJECT", properties: {} } },
-                  { name: "check_city_weather", description: "Update HUD weather panel for a city.", parameters: { type: "OBJECT", properties: { city_name: { type: "STRING" } }, required: ["city_name"] } },
-                  { name: "drop_the_needle", description: "Queue a YouTube Music launch button for a song or artist.", parameters: { type: "OBJECT", properties: { query: { type: "STRING" } } } }
-                ]
-              }
-            ]
-          }
-        }));
-
-        // 2. Start 16kHz Mic Streaming
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true } });
-        captureCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-        const source = captureCtx.createMediaStreamSource(micStream);
-        const processor = captureCtx.createScriptProcessor(2048, 1, 1);
-        processor.onaudioprocess = (e) => {
-          if (!ws || ws.readyState !== WebSocket.OPEN) return;
-          const pcmBytes = floatTo16BitPCM(e.inputBuffer.getChannelData(0));
-          ws.send(JSON.stringify({
-            realtimeInput: { audio: { mimeType: "audio/pcm;rate=16000", data: bytesToBase64(pcmBytes) } }
-          }));
-        };
-        source.connect(processor);
-        processor.connect(captureCtx.destination);
-      };
-
-      ws.onmessage = async (event) => {
-        const text = event.data instanceof Blob ? await event.data.text() : event.data;
-        const msg = JSON.parse(text);
-
-        if (msg.toolCall?.functionCalls) {
-          handleToolCalls(msg.toolCall.functionCalls);
-        }
-        if (msg.serverContent?.interrupted) {
-          stopPlayback();
-        }
-        const parts = msg.serverContent?.modelTurn?.parts || [];
-        for (const p of parts) {
-          if (p.inlineData?.data && p.inlineData.mimeType?.startsWith("audio/pcm")) {
-            playPCM24k(p.inlineData.data);
-          }
-        }
-      };
-
-      ws.onerror = () => logStatus("Connection error. Check your API key and try again.");
-      ws.onclose = () => stopLive();
-    }
-
-    function stopLive() {
-      if (ws) { try { ws.close(); } catch {} ws = null; }
-      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-      if (captureCtx) { captureCtx.close(); captureCtx = null; }
-      stopPlayback();
-      document.getElementById("connStatus").textContent = "STANDBY";
-      document.getElementById("coreSub").textContent = "LIVE CORE STANDBY";
-      document.getElementById("waveBar").classList.remove("active");
-      const btn = document.getElementById("toggleLiveBtn");
-      btn.textContent = "⚡ CONNECT & START LIVE CONVERSATION";
-      btn.classList.remove("live-active");
-    }
-
-    document.getElementById("toggleLiveBtn").onclick = () => ws ? stopLive() : startLive();
-  </script>
-</body>
-</html>
+   

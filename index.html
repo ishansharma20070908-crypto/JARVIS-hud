@@ -3,74 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>J.A.R.V.I.S. // MARK 85 VISOR HUD</title>
+  <title>J.A.R.V.I.S. // MARK 85 v9.0 VISOR</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     :root {
       --c: #00f0ff;
       --rgb: 0, 240, 255;
-      --bg: #020a12;
-      --bg2: #061d30;
+      --bg: #010912;
+      --bg2: #062138;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at 50% 50%, var(--bg2) 0%, var(--bg) 60%, #000306 100%);
+      background: radial-gradient(circle at 50% 50%, var(--bg2) 0%, var(--bg) 58%, #000306 100%);
       color: #dffaff; font-family: 'Share Tech Mono', monospace;
       transition: background 0.6s ease; user-select: none;
     }
 
-    /* Fullscreen 3D Hologram + Particle Canvas */
     #holoCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
-    /* Subtle Cyber Grid, Scanlines & Helmet Vignette */
     .visor-fx {
       position: fixed; inset: 0; z-index: 2; pointer-events: none;
       background:
-        radial-gradient(ellipse at center, transparent 44%, rgba(0, 0, 0, 0.82) 100%),
+        radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.84) 100%),
         linear-gradient(rgba(var(--rgb), 0.035) 1px, transparent 1px),
         linear-gradient(90deg, rgba(var(--rgb), 0.035) 1px, transparent 1px);
-      background-size: 100% 100%, 42px 42px, 42px 42px;
+      background-size: 100% 100%, 40px 40px, 40px 40px;
     }
     .scanlines {
       position: fixed; inset: 0; z-index: 3; pointer-events: none;
       background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 3px);
     }
 
-    /* Outer Mark 85 Metallic Helmet Bezel SVG */
-    .helmet-bezel {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      z-index: 4; pointer-events: none;
+    /* Boot Scan Sweep */
+    #bootBeam {
+      position: fixed; left: 0; top: -12vh; width: 100%; height: 10vh; z-index: 50; pointer-events: none; opacity: 0;
+      background: linear-gradient(180deg, transparent, rgba(var(--rgb), 0.35), transparent);
+      border-bottom: 2px solid var(--c); box-shadow: 0 0 28px var(--c);
     }
+    #bootBeam.sweep { animation: bootSweep 1.1s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    @keyframes bootSweep { 0% { top: -12vh; opacity: 1; } 100% { top: 108vh; opacity: 0; } }
 
-    /* Curved Graduated Side Visor Arcs */
-    .visor-arc {
-      position: fixed; top: 50%; transform: translateY(-50%);
-      height: 78vh; width: 95px; z-index: 5; pointer-events: none; opacity: 0.7;
-    }
-    .arc-left { left: 18px; }
-    .arc-right { right: 18px; transform: translateY(-50%) scaleX(-1); }
+    .helmet-bezel { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+    .visor-arc { position: fixed; top: 50%; transform: translateY(-50%); height: 78vh; width: 92px; z-index: 5; pointer-events: none; opacity: 0.72; }
+    .arc-left { left: 16px; }
+    .arc-right { right: 16px; transform: translateY(-50%) scaleX(-1); }
 
     /* Top Visor Bar */
     .top-hud {
       position: fixed; top: 14px; left: 32px; right: 32px; z-index: 12;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: start;
-      pointer-events: none;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; pointer-events: none;
     }
-    .top-left, .top-right {
-      font-family: 'Orbitron', sans-serif; padding-bottom: 6px;
-      border-bottom: 1px solid rgba(var(--rgb), 0.45);
-    }
+    .top-left, .top-right { font-family: 'Orbitron', sans-serif; padding-bottom: 6px; border-bottom: 1px solid rgba(var(--rgb), 0.45); }
     .top-left { padding-right: 24px; }
     .top-right { text-align: right; padding-left: 24px; display: flex; flex-direction: column; align-items: flex-end; }
-    .top-title { font-size: 0.85rem; font-weight: 700; letter-spacing: 2.2px; color: var(--c); text-shadow: 0 0 12px rgba(var(--rgb), 0.6); }
-    .top-sub { font-family: 'Share Tech Mono', monospace; font-size: 0.64rem; letter-spacing: 1.4px; color: rgba(var(--rgb), 0.75); margin-top: 3px; }
+    .top-title { font-size: 0.84rem; font-weight: 700; letter-spacing: 2.2px; color: var(--c); text-shadow: 0 0 12px rgba(var(--rgb), 0.65); }
+    .top-sub { font-family: 'Share Tech Mono', monospace; font-size: 0.64rem; letter-spacing: 1.4px; color: rgba(var(--rgb), 0.76); margin-top: 3px; }
     .beacon-wrap { display: inline-flex; align-items: center; gap: 8px; }
-    .beacon-dot {
-      width: 10px; height: 10px; border-radius: 50%; background: var(--c);
-      box-shadow: 0 0 12px var(--c); animation: blink 1.6s ease-in-out infinite;
-    }
-    @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+    .beacon-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c); animation: blink 1.5s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.75); } }
 
     .top-center { display: flex; flex-direction: column; align-items: center; padding: 0 18px; }
     .compass-wrap {
@@ -78,55 +69,37 @@
       border-bottom: 1px solid rgba(var(--rgb), 0.45); position: relative;
       mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
     }
-    .compass-tape {
-      display: flex; gap: 22px; white-space: nowrap; font-size: 0.7rem;
-      color: rgba(var(--rgb), 0.85); letter-spacing: 2px;
-      animation: compassDrift 28s linear infinite;
-    }
-    .compass-needle {
-      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-      border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 6px solid var(--c);
-    }
+    .compass-tape { display: flex; gap: 22px; white-space: nowrap; font-size: 0.7rem; color: rgba(var(--rgb), 0.88); letter-spacing: 2px; animation: compassDrift 28s linear infinite; }
+    .compass-needle { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 6px solid var(--c); }
     @keyframes compassDrift { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-    #clockTime {
-      font-family: 'Orbitron', sans-serif; font-size: 1.35rem; font-weight: 800;
-      color: #fff; letter-spacing: 3px; margin-top: 6px; text-shadow: 0 0 16px var(--c);
-    }
-    #clockDate { font-size: 0.66rem; letter-spacing: 2px; color: rgba(var(--rgb), 0.8); }
+    #clockTime { font-family: 'Orbitron', sans-serif; font-size: 1.38rem; font-weight: 800; color: #fff; letter-spacing: 3px; margin-top: 6px; text-shadow: 0 0 16px var(--c); }
+    #clockDate { font-size: 0.66rem; letter-spacing: 2px; color: rgba(var(--rgb), 0.82); }
 
-    /* 3D Perspective Side Wings */
-    .stage-3d {
-      position: fixed; inset: 0; z-index: 10; pointer-events: none;
-      perspective: 1150px;
-    }
+    /* 3D Parallax Side Wings */
+    .stage-3d { position: fixed; inset: 0; z-index: 10; pointer-events: none; perspective: 1100px; }
     .wing {
       position: absolute; top: 96px; bottom: 118px; width: 300px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-      pointer-events: auto;
+      pointer-events: auto; transition: transform 0.14s ease-out;
     }
     .wing-left { left: 52px; transform: rotateY(15deg); transform-origin: left center; }
     .wing-right { right: 52px; transform: rotateY(-15deg); transform-origin: right center; }
 
-    /* Chamfered Holographic Panels */
     .holo-card {
       position: relative; padding: 12px 14px;
-      background: linear-gradient(135deg, rgba(4, 22, 38, 0.72), rgba(2, 10, 20, 0.56));
-      border: 1px solid rgba(var(--rgb), 0.5);
+      background: linear-gradient(135deg, rgba(4, 24, 42, 0.76), rgba(2, 10, 20, 0.58));
+      border: 1px solid rgba(var(--rgb), 0.52);
       clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
-      box-shadow: inset 0 0 20px rgba(var(--rgb), 0.1), 0 0 16px rgba(var(--rgb), 0.08);
+      box-shadow: inset 0 0 22px rgba(var(--rgb), 0.12), 0 0 16px rgba(var(--rgb), 0.08);
       backdrop-filter: blur(8px);
     }
-    .holo-card::before {
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, var(--c), transparent 75%);
-    }
+    .holo-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--c), transparent 75%); }
     .card-head {
       font-family: 'Orbitron', sans-serif; font-size: 0.68rem; font-weight: 700;
       letter-spacing: 2px; color: var(--c); border-bottom: 1px solid rgba(var(--rgb), 0.3);
       padding-bottom: 5px; margin-bottom: 10px; text-transform: uppercase;
     }
 
-    /* Gauges + Isometric Chip */
     .telem-flex { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .gauge { display: flex; flex-direction: column; align-items: center; width: 62px; }
     .gauge svg { width: 54px; height: 54px; transform: rotate(-90deg); }
@@ -136,20 +109,17 @@
     .g-val { font-family: 'Orbitron', sans-serif; font-size: 0.68rem; color: #fff; margin-top: -35px; margin-bottom: 20px; }
     .g-txt { font-size: 0.56rem; color: var(--c); letter-spacing: 1px; }
 
-    /* Neural Stream */
     .stream-grid { font-size: 0.72rem; line-height: 1.55; }
     .stream-row { display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(var(--rgb), 0.14); }
     .stream-row span:first-child { color: rgba(var(--rgb), 0.72); }
     .stream-row span:last-child { color: #e8fcff; font-weight: 700; }
 
-    /* Atmosphere + Rotating Radar */
     .atmo-flex { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .temp-big { font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 800; color: #fff; text-shadow: 0 0 14px var(--c); }
     .radar-svg { width: 68px; height: 68px; flex-shrink: 0; }
-    .radar-sweep { transform-origin: 34px 34px; animation: spin 3.2s linear infinite; }
+    .radar-sweep { transform-origin: 34px 34px; animation: spin 3s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Mission Objectives with Glowing Progress Bars */
     .task-list { max-height: 145px; overflow-y: auto; scrollbar-width: none; }
     .task-item { padding: 4px 0; font-size: 0.8rem; }
     .task-top { display: flex; align-items: center; gap: 8px; }
@@ -160,15 +130,10 @@
     .mini-add { display: flex; gap: 6px; margin-top: 8px; }
     .mini-add input {
       flex: 1; min-width: 0; background: rgba(0, 12, 22, 0.7);
-      border: 1px solid rgba(var(--rgb), 0.4); color: #fff; padding: 5px 8px;
-      font-family: inherit; font-size: 0.76rem; outline: none;
+      border: 1px solid rgba(var(--rgb), 0.4); color: #fff; padding: 5px 8px; font-family: inherit; font-size: 0.76rem; outline: none;
     }
-    .mini-add button {
-      background: rgba(var(--rgb), 0.2); border: 1px solid var(--c); color: #fff;
-      padding: 4px 10px; font-family: 'Orbitron', sans-serif; font-size: 0.68rem; cursor: pointer;
-    }
+    .mini-add button { background: rgba(var(--rgb), 0.2); border: 1px solid var(--c); color: #fff; padding: 4px 10px; font-family: 'Orbitron', sans-serif; font-size: 0.68rem; cursor: pointer; }
 
-    /* Protocol + Armor Silhouette */
     .proto-flex { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .proto-pill {
       display: inline-block; padding: 4px 10px; border: 1px solid var(--c);
@@ -176,22 +141,15 @@
       font-size: 0.76rem; color: #fff; box-shadow: 0 0 12px rgba(var(--rgb), 0.35);
     }
 
-    /* Center Core Floating Label */
-    .center-overlay {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      z-index: 6; text-align: center; pointer-events: none;
-    }
-    .core-title {
-      font-family: 'Orbitron', sans-serif; font-size: 1.85rem; font-weight: 900;
-      letter-spacing: 6px; color: #fff; text-shadow: 0 0 26px var(--c), 0 0 8px #fff;
-    }
+    .center-overlay { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 6; text-align: center; pointer-events: none; }
+    .core-title { font-family: 'Orbitron', sans-serif; font-size: 1.9rem; font-weight: 900; letter-spacing: 6px; color: #fff; text-shadow: 0 0 28px var(--c), 0 0 8px #fff; }
     .core-state { font-family: 'Orbitron', sans-serif; font-size: 0.72rem; letter-spacing: 3px; color: var(--c); margin-top: 4px; }
-    .core-meta { font-size: 0.56rem; letter-spacing: 2px; color: rgba(var(--rgb), 0.72); margin-top: 4px; }
+    .core-meta { font-size: 0.56rem; letter-spacing: 2px; color: rgba(var(--rgb), 0.74); margin-top: 4px; }
 
     /* Bottom Cockpit Command Dock */
     .bottom-dock {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      z-index: 20; width: 92vw; max-width: 780px;
+      z-index: 20; width: 94vw; max-width: 860px;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
     .launch-pill {
@@ -200,23 +158,23 @@
       font-family: 'Orbitron', sans-serif; font-size: 0.72rem; letter-spacing: 1.5px;
     }
     .subtitle-bar {
-      width: 100%; max-width: 640px; text-align: center; font-size: 0.85rem; color: #e8fcff;
-      padding: 7px 16px; background: rgba(2, 12, 22, 0.78);
+      width: 100%; max-width: 680px; text-align: center; font-size: 0.85rem; color: #e8fcff;
+      padding: 7px 16px; background: rgba(2, 12, 22, 0.8);
       border-left: 3px solid var(--c); border-right: 3px solid var(--c);
       border-top: 1px solid rgba(var(--rgb), 0.35); border-bottom: 1px solid rgba(var(--rgb), 0.35);
       backdrop-filter: blur(8px);
     }
     .dock-tray {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-      padding: 8px 18px; background: rgba(3, 14, 26, 0.82);
-      border: 1px solid rgba(var(--rgb), 0.45);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+      padding: 8px 18px; background: rgba(3, 14, 26, 0.84);
+      border: 1px solid rgba(var(--rgb), 0.48);
       clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 100%, 0 100%);
       backdrop-filter: blur(10px);
     }
     .hud-btn {
       background: rgba(var(--rgb), 0.14); border: 1px solid var(--c); color: #fff;
-      font-family: 'Orbitron', sans-serif; font-size: 0.68rem; letter-spacing: 1.4px;
-      padding: 9px 14px; cursor: pointer;
+      font-family: 'Orbitron', sans-serif; font-size: 0.66rem; letter-spacing: 1.3px;
+      padding: 9px 13px; cursor: pointer;
       clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
       transition: 0.2s;
     }
@@ -224,8 +182,9 @@
     .hud-btn.active-proto { background: rgba(var(--rgb), 0.38); box-shadow: 0 0 14px rgba(var(--rgb), 0.5); }
     .hud-btn.gold-btn { border-color: #ffb700; color: #ffe394; background: rgba(255, 183, 0, 0.14); }
     .hud-btn.gold-btn:hover { background: rgba(255, 183, 0, 0.32); }
-    .hud-btn.primary { padding: 9px 20px; font-weight: 700; box-shadow: 0 0 16px rgba(var(--rgb), 0.4); }
+    .hud-btn.primary { padding: 9px 18px; font-weight: 700; box-shadow: 0 0 16px rgba(var(--rgb), 0.4); }
     .hud-btn.live { background: rgba(255, 45, 45, 0.32); border-color: #ff3b3b; box-shadow: 0 0 20px rgba(255, 59, 59, 0.6); }
+    .hud-btn.muted { border-color: #ff9800; background: rgba(255, 152, 0, 0.28); color: #ffe0b2; }
 
     /* Slide-Up Config Drawer */
     .drawer {
@@ -245,8 +204,7 @@
     .drawer-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .drawer input, .drawer select {
       flex: 1; min-width: 0; background: rgba(0, 10, 20, 0.92);
-      border: 1px solid rgba(var(--rgb), 0.5); color: #fff; padding: 9px 10px;
-      font-family: inherit; font-size: 0.9rem; outline: none;
+      border: 1px solid rgba(var(--rgb), 0.5); color: #fff; padding: 9px 10px; font-family: inherit; font-size: 0.9rem; outline: none;
     }
     .drawer select option { background: #030e1a; }
 
@@ -257,7 +215,7 @@
       .wing, .visor-arc, .top-left, .top-right { display: none; }
       .top-hud { grid-template-columns: 1fr; }
       .core-title { font-size: 1.35rem; }
-      .hud-btn { padding: 8px 10px; font-size: 0.62rem; }
+      .hud-btn { padding: 8px 10px; font-size: 0.6rem; }
     }
   </style>
 </head>
@@ -265,18 +223,17 @@
   <canvas id="holoCanvas"></canvas>
   <div class="visor-fx"></div>
   <div class="scanlines"></div>
+  <div id="bootBeam"></div>
 
-  <!-- Mark 85 Metallic Inner Helmet Bezel -->
   <svg class="helmet-bezel" viewBox="0 0 1600 900" preserveAspectRatio="none">
     <path d="M0,0 L1600,0 L1600,900 L0,900 Z M55,34 L430,34 L490,72 L1110,72 L1170,34 L1545,34 L1572,110 L1572,790 L1530,868 L1220,868 L1165,830 L435,830 L380,868 L70,868 L28,790 L28,110 Z"
           fill="rgba(18, 6, 6, 0.72)" fill-rule="evenodd"/>
     <path d="M55,34 L430,34 L490,72 L1110,72 L1170,34 L1545,34 L1572,110 L1572,790 L1530,868 L1220,868 L1165,830 L435,830 L380,868 L70,868 L28,790 L28,110 Z"
           fill="none" stroke="rgba(180, 60, 40, 0.42)" stroke-width="3"/>
     <path d="M62,42 L426,42 L486,80 L1114,80 L1174,42 L1538,42 L1564,114 L1564,786 L1524,860 L1224,860 L1169,822 L431,822 L376,860 L76,860 L36,786 L36,114 Z"
-          fill="none" stroke="var(--c)" stroke-width="1" opacity="0.35"/>
+          fill="none" stroke="var(--c)" stroke-width="1" opacity="0.38"/>
   </svg>
 
-  <!-- Curved Graduated Visor Arcs -->
   <svg class="visor-arc arc-left" viewBox="0 0 95 600" fill="none">
     <path d="M84 10 C18 145 18 455 84 590" stroke="var(--c)" stroke-width="2.5"/>
     <path d="M68 35 C12 165 12 435 68 565" stroke="var(--c)" stroke-width="1.2" stroke-dasharray="3 7" opacity="0.7"/>
@@ -288,11 +245,10 @@
     <polyline points="42,290 26,300 42,310" stroke="var(--c)" stroke-width="2"/>
   </svg>
 
-  <!-- TOP HUD -->
   <div class="top-hud">
     <div class="top-left">
-      <div class="top-title">STARK INDUSTRIES // MARK 85 HUD</div>
-      <div class="top-sub">SYS.01 // NEURAL VISOR v8.5 // SENSOR LINK OK</div>
+      <div class="top-title">STARK INDUSTRIES // MARK 85 v9.0</div>
+      <div class="top-sub">SYS.01 // NEURAL VISOR // PARALLAX ACTIVE</div>
     </div>
     <div class="top-center">
       <div class="compass-wrap">
@@ -311,10 +267,8 @@
     </div>
   </div>
 
-  <!-- 3D ANGLED SIDE WINGS -->
   <div class="stage-3d">
-    <!-- LEFT WING -->
-    <div class="wing wing-left">
+    <div class="wing wing-left" id="wingLeft">
       <div class="holo-card">
         <div class="card-head">SUIT TELEMETRY // 01</div>
         <div class="telem-flex">
@@ -330,8 +284,7 @@
             <svg viewBox="0 0 64 64"><circle class="g-bg" cx="32" cy="32" r="25"/><circle class="g-fg" id="gCore" cx="32" cy="32" r="25" stroke-dasharray="157" stroke-dashoffset="8"/></svg>
             <div class="g-val" id="vCore">98%</div><div class="g-txt">CORE</div>
           </div>
-          <!-- Isometric Neural Chip Icon -->
-          <svg width="46" height="46" viewBox="0 0 60 60" fill="none" opacity="0.85">
+          <svg width="46" height="46" viewBox="0 0 60 60" fill="none" opacity="0.88">
             <polygon points="30,10 52,22 30,34 8,22" stroke="var(--c)" stroke-width="1.6" fill="rgba(var(--rgb),0.14)"/>
             <polygon points="8,22 30,34 30,44 8,32" stroke="var(--c)" stroke-width="1.4" fill="rgba(var(--rgb),0.08)"/>
             <polygon points="52,22 30,34 30,44 52,32" stroke="var(--c)" stroke-width="1.4" fill="rgba(var(--rgb),0.2)"/>
@@ -362,8 +315,7 @@
       </div>
     </div>
 
-    <!-- RIGHT WING -->
-    <div class="wing wing-right">
+    <div class="wing wing-right" id="wingRight">
       <div class="holo-card">
         <div class="card-head" id="weatherTitle">ATMOSPHERE // MYSURU</div>
         <div class="atmo-flex">
@@ -371,14 +323,13 @@
             <div class="temp-big" id="wTemp">--°C</div>
             <div style="font-size:0.72rem; color:var(--c); margin-top:4px;">WIND: <span id="wWind">-- km/h</span></div>
           </div>
-          <!-- Animated Atmosphere Radar -->
           <svg class="radar-svg" viewBox="0 0 68 68" fill="none">
             <circle cx="34" cy="34" r="30" stroke="rgba(var(--rgb),0.45)" stroke-width="1.2"/>
             <circle cx="34" cy="34" r="20" stroke="rgba(var(--rgb),0.3)" stroke-width="1"/>
             <circle cx="34" cy="34" r="10" stroke="rgba(var(--rgb),0.3)" stroke-width="1"/>
             <line x1="34" y1="4" x2="34" y2="64" stroke="rgba(var(--rgb),0.25)"/>
             <line x1="4" y1="34" x2="64" y2="34" stroke="rgba(var(--rgb),0.25)"/>
-            <path class="radar-sweep" d="M34,34 L34,4 A30,30 0 0,1 60,19 Z" fill="rgba(var(--rgb),0.32)"/>
+            <path class="radar-sweep" d="M34,34 L34,4 A30,30 0 0,1 60,19 Z" fill="rgba(var(--rgb),0.35)"/>
             <circle cx="44" cy="22" r="2.2" fill="var(--c)"/>
           </svg>
         </div>
@@ -400,7 +351,6 @@
             <div class="proto-pill" id="protocolBadge">● STANDARD</div>
             <div id="suitStatus" style="font-size:0.7rem; color:rgba(var(--rgb),0.85); margin-top:8px;">MARK 85 — NOMINAL // 100%</div>
           </div>
-          <!-- Mark 85 Wireframe Armor Silhouette -->
           <svg width="54" height="68" viewBox="0 0 60 76" fill="none" style="filter:drop-shadow(0 0 6px var(--c));">
             <path d="M22,8 L38,8 L41,20 L35,27 L25,27 L19,20 Z" stroke="var(--c)" stroke-width="1.5" fill="rgba(var(--rgb),0.14)"/>
             <line x1="24" y1="16" x2="28" y2="17" stroke="#fff" stroke-width="1.8"/>
@@ -413,31 +363,30 @@
     </div>
   </div>
 
-  <!-- CENTER HOLOGRAM TITLE -->
   <div class="center-overlay">
     <div class="core-title" id="coreName">J.A.R.V.I.S.</div>
     <div class="core-state" id="coreSub">VISOR HUD STANDBY</div>
-    <div class="core-meta">LIVE NEURAL CORE // OS v8.5 // MATRIX ACTIVE</div>
+    <div class="core-meta">LIVE NEURAL CORE // OS v9.0 // MATRIX ACTIVE</div>
   </div>
 
-  <!-- BOTTOM COCKPIT DOCK -->
   <div class="bottom-dock">
     <a id="launchBtn" class="launch-pill" href="#" target="_blank">⚡ LAUNCH</a>
-    <div class="subtitle-bar" id="statusLog"><b>J.A.R.V.I.S.:</b> Visor systems online, sir. Tap Initiate Uplink or open Config.</div>
+    <div class="subtitle-bar" id="statusLog"><b>J.A.R.V.I.S.:</b> Visor v9.0 online, sir. Tap Initiate Uplink or open Config.</div>
     <div class="dock-tray">
       <button class="hud-btn active-proto" data-mode="STANDARD">STD</button>
       <button class="hud-btn" data-mode="COMBAT">COMBAT</button>
       <button class="hud-btn" data-mode="STEALTH">STEALTH</button>
       <button class="hud-btn gold-btn" data-mode="OVERDRIVE">GOLD</button>
       <button class="hud-btn primary" id="toggleLiveBtn">⚡ INITIATE UPLINK</button>
+      <button class="hud-btn" id="muteBtn">🎙 MUTE</button>
       <button class="hud-btn" id="openConfigBtn">⚙ CONFIG</button>
+      <button class="hud-btn" id="fsBtn" title="Fullscreen">⛶</button>
     </div>
   </div>
 
-  <!-- SLIDE-UP CONFIG DRAWER -->
   <div class="drawer" id="configDrawer">
     <div class="drawer-head">
-      <span>CORE CONFIGURATION</span>
+      <span>CORE CONFIGURATION // v9.0</span>
       <button class="hud-btn" id="closeConfigBtn" style="padding:4px 10px;">✕</button>
     </div>
     <div class="drawer-row">
@@ -457,7 +406,7 @@
       </select>
     </div>
     <div style="font-size:0.74rem; color:var(--c); opacity:0.85;">
-      Tip: While live, just say "Switch to F.R.I.D.A.Y.", "Use tactical voice", or "Engage Overdrive protocol".
+      Tip: While live, say "Switch to F.R.I.D.A.Y.", "Use tactical voice", or "Engage Overdrive protocol".
     </div>
   </div>
 
@@ -476,10 +425,10 @@
       Aoede:      { persona: "F.R.I.D.A.Y.", tag: "AOEDE (WARM)",    lang: "en-US", prompt: "You are F.R.I.D.A.Y. in warm conversational mode. Speak naturally and address the user as 'boss'." }
     };
     const THEMES = {
-      STANDARD:  { c: "#00f0ff", rgb: "0, 240, 255", bg: "#020a12", bg2: "#061d30", sub: "VISOR HUD ONLINE", suit: "MARK 85 — NOMINAL // 100%" },
-      COMBAT:    { c: "#ff2e2e", rgb: "255, 46, 46", bg: "#140202", bg2: "#2e0606", sub: "HOUSE PARTY PROTOCOL", suit: "WEAPONS & THRUSTERS HOT" },
-      STEALTH:   { c: "#b45cff", rgb: "180, 92, 255",bg: "#0b0214", bg2: "#1d062e", sub: "STEALTH CLOAK ACTIVE", suit: "LOW-SIGNATURE MODE" },
-      OVERDRIVE: { c: "#ffb700", rgb: "255, 183, 0", bg: "#140d02", bg2: "#2e1f06", sub: "OVERDRIVE ENGAGED", suit: "ARC REACTOR 140% OUTPUT" }
+      STANDARD:  { c: "#00f0ff", rgb: "0, 240, 255", bg: "#010912", bg2: "#062138", sub: "VISOR HUD ONLINE", suit: "MARK 85 — NOMINAL // 100%" },
+      COMBAT:    { c: "#ff2e2e", rgb: "255, 46, 46", bg: "#140202", bg2: "#300606", sub: "HOUSE PARTY PROTOCOL", suit: "WEAPONS & THRUSTERS HOT" },
+      STEALTH:   { c: "#b45cff", rgb: "180, 92, 255",bg: "#0b0214", bg2: "#210636", sub: "STEALTH CLOAK ACTIVE", suit: "LOW-SIGNATURE MODE" },
+      OVERDRIVE: { c: "#ffb700", rgb: "255, 183, 0", bg: "#140d02", bg2: "#332206", sub: "OVERDRIVE ENGAGED", suit: "ARC REACTOR 140% OUTPUT" }
     };
 
     let tasks = [
@@ -492,20 +441,41 @@
 
     let ws = null, micStream = null, captureCtx = null, playbackCtx = null;
     let micAnalyser = null, playbackAnalyser = null, nextPlayTime = 0, activeSources = [];
+    let isMuted = false, mouseX = 0, mouseY = 0;
 
-    // --- 3D GEODESIC SPHERE + PLASMA ORBITAL RINGS + 360° AUDIO ENGINE ---
+    // Boot Scan
+    function triggerSweep() {
+      const b = document.getElementById("bootBeam");
+      b.classList.remove("sweep"); void b.offsetWidth; b.classList.add("sweep");
+    }
+    setTimeout(triggerSweep, 200);
+
+    // 3D Parallax Tracking
+    const wL = document.getElementById("wingLeft"), wR = document.getElementById("wingRight");
+    addEventListener("mousemove", e => {
+      mouseX = (e.clientX / innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / innerHeight - 0.5) * 2;
+      wL.style.transform = `rotateY(${15 + mouseX * 4}deg) rotateX(${-mouseY * 3}deg)`;
+      wR.style.transform = `rotateY(${-15 + mouseX * 4}deg) rotateX(${-mouseY * 3}deg)`;
+    });
+
+    // --- DUAL-CORE 3D GEODESIC SPHERE + PLASMA ORBITS + 360° AUDIO ---
     const canvas = document.getElementById("holoCanvas");
     const ctx = canvas.getContext("2d");
     let W = 0, H = 0;
     function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
     resize(); addEventListener("resize", resize);
 
-    const N_PTS = 104, spherePts = [], phi = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < N_PTS; i++) {
-      const y = 1 - (i / (N_PTS - 1)) * 2, r = Math.sqrt(1 - y * y), th = phi * i;
-      spherePts.push({ x: Math.cos(th) * r, y, z: Math.sin(th) * r });
+    function makeSphere(n) {
+      const pts = [], phi = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < n; i++) {
+        const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(1 - y * y), th = phi * i;
+        pts.push({ x: Math.cos(th) * r, y, z: Math.sin(th) * r });
+      }
+      return pts;
     }
-    const bgStars = Array.from({ length: 65 }, () => ({
+    const outerPts = makeSphere(96), innerPts = makeSphere(36);
+    const bgStars = Array.from({ length: 70 }, () => ({
       x: Math.random(), y: Math.random(), s: Math.random() * 1.6 + 0.4, sp: Math.random() * 0.0004 + 0.0001
     }));
 
@@ -514,91 +484,96 @@
       requestAnimationFrame(renderHolo);
       ctx.clearRect(0, 0, W, H);
       const rgb = getComputedStyle(document.documentElement).getPropertyValue("--rgb").trim() || "0, 240, 255";
-      const cx = W / 2, cy = H / 2, baseR = Math.min(W, H) * 0.21;
+      const cx = W / 2 + mouseX * 14, cy = H / 2 + mouseY * 10;
+      const baseR = Math.min(W, H) * 0.21;
       const t = Date.now() / 1000;
 
       const an = (activeSources.length > 0 && playbackAnalyser) ? playbackAnalyser : micAnalyser;
       const freq = new Uint8Array(64);
       let energy = 0;
-      if (an) {
+      if (an && (!isMuted || activeSources.length > 0)) {
         an.getByteFrequencyData(freq);
         for (let i = 0; i < 48; i++) energy += freq[i];
         energy = (energy / 48) / 255;
       } else {
-        energy = (Math.sin(t * 1.4) + 1) * 0.06;
+        energy = (Math.sin(t * 1.5) + 1) * 0.06;
       }
 
       // 1. Starfield
-      ctx.fillStyle = `rgba(${rgb}, 0.34)`;
+      ctx.fillStyle = `rgba(${rgb}, 0.36)`;
       for (const st of bgStars) {
         st.y -= st.sp; if (st.y < 0) st.y = 1;
         ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.s, 0, 6.28); ctx.fill();
       }
 
-      // 2. Outer Graduated Technical Rings & Plasma Orbits
+      // 2. Glowing Core Nucleus
+      const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseR * (0.9 + energy * 0.5));
+      glow.addColorStop(0, `rgba(${rgb}, ${0.28 + energy * 0.35})`);
+      glow.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(cx, cy, baseR * 1.3, 0, 6.28); ctx.fill();
+
+      // 3. Outer Rings, Plasma Orbits & 360° Equalizer
       ctx.save(); ctx.translate(cx, cy);
-      ctx.strokeStyle = `rgba(${rgb}, 0.24)`; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = `rgba(${rgb}, 0.26)`; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(0, 0, baseR * 1.54, t * 0.3, t * 0.3 + 4.8); ctx.stroke();
-      ctx.strokeStyle = `rgba(${rgb}, 0.55)`; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = `rgba(${rgb}, 0.58)`; ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.arc(0, 0, baseR * 1.38, -t * 0.65, -t * 0.65 + 2.1); ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, baseR * 1.38, -t * 0.65 + Math.PI, -t * 0.65 + Math.PI + 2.1); ctx.stroke();
 
-      // Tilted 3D Plasma Orbital Ellipses
       for (let o = 0; o < 3; o++) {
         ctx.save();
-        ctx.rotate(o * 1.05 + t * (o % 2 ? 0.35 : -0.28));
-        ctx.strokeStyle = `rgba(${rgb}, ${0.28 + energy * 0.4})`;
+        ctx.rotate(o * 1.05 + t * (o % 2 ? 0.38 : -0.3));
+        ctx.strokeStyle = `rgba(${rgb}, ${0.28 + energy * 0.45})`;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.ellipse(0, 0, baseR * (1.22 + energy * 0.14), baseR * 0.42, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, baseR * (1.24 + energy * 0.16), baseR * 0.42, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
 
-      // 3. 360° Radial Audio Equalizer Bars
       const bars = 72;
       for (let i = 0; i < bars; i++) {
         const ang = (i / bars) * Math.PI * 2 + t * 0.12;
-        const v = an ? (freq[i % 48] / 255) : (0.07 + Math.abs(Math.sin(t * 2.2 + i * 0.35)) * 0.13);
-        const r1 = baseR * 1.08, r2 = r1 + 6 + v * (baseR * 0.44);
-        ctx.strokeStyle = `rgba(${rgb}, ${0.32 + v * 0.68})`;
+        const v = (an && (!isMuted || activeSources.length > 0)) ? (freq[i % 48] / 255) : (0.07 + Math.abs(Math.sin(t * 2.2 + i * 0.35)) * 0.12);
+        const r1 = baseR * 1.08, r2 = r1 + 6 + v * (baseR * 0.45);
+        ctx.strokeStyle = `rgba(${rgb}, ${0.34 + v * 0.66})`;
         ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
-        ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1); ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2); ctx.stroke();
       }
       ctx.restore();
 
-      // 4. 3D Geodesic Wireframe Sphere
+      // 4. Dual Counter-Rotating 3D Wireframe Spheres
       rotY += 0.007 + energy * 0.032;
-      rotX += 0.003 + energy * 0.014;
-      const cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-      const rad = baseR * (0.92 + energy * 0.22);
-
-      const proj = spherePts.map(p => {
-        const x1 = p.x * cosY - p.z * sinY, z1 = p.x * sinY + p.z * cosY;
-        const y2 = p.y * cosX - z1 * sinX, z2 = p.y * sinX + z1 * cosX;
-        const sc = 2.4 / (2.4 - z2 * 0.72);
-        return { sx: cx + x1 * rad * sc, sy: cy + y2 * rad * sc, z: z2 };
-      });
-
-      ctx.lineWidth = 1;
-      for (let i = 0; i < proj.length; i++) {
-        const a = proj[i], alpha = Math.max(0.1, (a.z + 1.2) / 2.2);
-        ctx.fillStyle = `rgba(${rgb}, ${alpha})`;
-        ctx.beginPath(); ctx.arc(a.sx, a.sy, a.z > 0 ? 2.2 : 1.1, 0, 6.28); ctx.fill();
-        for (let j = i + 1; j < proj.length; j++) {
-          const b = proj[j], d = Math.hypot(a.sx - b.sx, a.sy - b.sy);
-          if (d < rad * 0.45) {
-            ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / (rad * 0.45)) * 0.36 * alpha})`;
-            ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      rotX += 0.003 + energy * 0.015;
+      function drawMesh(pts, rScale, rY, rX, linkDist, opacity) {
+        const cY = Math.cos(rY), sY = Math.sin(rY), cX = Math.cos(rX), sX = Math.sin(rX);
+        const rad = baseR * rScale;
+        const proj = pts.map(p => {
+          const x1 = p.x * cY - p.z * sY, z1 = p.x * sY + p.z * cY;
+          const y2 = p.y * cX - z1 * sX, z2 = p.y * sX + z1 * cX;
+          const sc = 2.4 / (2.4 - z2 * 0.72);
+          return { sx: cx + x1 * rad * sc, sy: cy + y2 * rad * sc, z: z2 };
+        });
+        ctx.lineWidth = 1;
+        for (let i = 0; i < proj.length; i++) {
+          const a = proj[i], al = Math.max(0.1, (a.z + 1.2) / 2.2) * opacity;
+          ctx.fillStyle = `rgba(${rgb}, ${al})`;
+          ctx.beginPath(); ctx.arc(a.sx, a.sy, a.z > 0 ? 2.1 : 1.1, 0, 6.28); ctx.fill();
+          for (let j = i + 1; j < proj.length; j++) {
+            const b = proj[j], d = Math.hypot(a.sx - b.sx, a.sy - b.sy);
+            if (d < rad * linkDist) {
+              ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / (rad * linkDist)) * 0.38 * al})`;
+              ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+            }
           }
         }
       }
+      drawMesh(outerPts, 0.94 + energy * 0.22, rotY, rotX, 0.45, 1.0);
+      drawMesh(innerPts, 0.56 + energy * 0.14, -rotY * 1.4, -rotX * 1.2, 0.68, 0.7);
     })();
 
-    // --- LIVE CLOCK, TELEMETRY & BATTERY ---
+    // --- CLOCK, TELEMETRY & BATTERY ---
     function updateClock() {
       const now = new Date();
       document.getElementById("clockTime").textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -653,7 +628,7 @@
     }
     loadWeather("Mysuru");
 
-    // --- MISSION OBJECTIVES ---
+    // --- OBJECTIVES ---
     function renderTasks() {
       sSet("jarvis_tasks", JSON.stringify(tasks));
       const el = document.getElementById("taskList"); el.innerHTML = "";
@@ -670,10 +645,10 @@
       if (i.value.trim()) { playChime(920, 0.07); tasks.push({ text: i.value.trim(), done: false }); i.value = ""; renderTasks(); }
     };
 
-    // --- PROTOCOLS ---
+    // --- PROTOCOLS, MUTE & FULLSCREEN ---
     function setProtocol(mode) {
       const m = THEMES[mode?.toUpperCase()] ? mode.toUpperCase() : "STANDARD", t = THEMES[m];
-      playChime(m === "COMBAT" ? 460 : 880, 0.14);
+      playChime(m === "COMBAT" ? 460 : 880, 0.14); triggerSweep();
       document.body.classList.remove("glitch"); void document.body.offsetWidth; document.body.classList.add("glitch");
       document.documentElement.style.setProperty("--c", t.c);
       document.documentElement.style.setProperty("--rgb", t.rgb);
@@ -686,6 +661,18 @@
       return `Visor switched to ${m} protocol.`;
     }
     document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setProtocol(b.dataset.mode));
+
+    const muteBtn = document.getElementById("muteBtn");
+    muteBtn.onclick = () => {
+      isMuted = !isMuted;
+      playChime(isMuted ? 420 : 860, 0.07);
+      muteBtn.classList.toggle("muted", isMuted);
+      muteBtn.textContent = isMuted ? "🔇 MUTED" : "🎙 MUTE";
+    };
+    document.getElementById("fsBtn").onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
 
     // --- CONFIG DRAWER & VOICE ---
     const drawer = document.getElementById("configDrawer");
@@ -727,7 +714,7 @@
     }
 
     voiceSelect.onchange = () => {
-      playChime(820, 0.08); updateVoiceUI();
+      playChime(820, 0.08); triggerSweep(); updateVoiceUI();
       if (ws) { logStatus(`Switching voice core to ${voiceSelect.value}...`); stopLive(); setTimeout(startLive, 320); }
       else logStatus(`Voice core set to ${voiceSelect.value}.`);
     };
@@ -773,7 +760,7 @@
           if (m) { m.done = true; renderTasks(); out = `Completed '${m.text}'.`; } else out = `No objective matching '${a.keyword}'.`;
         } else if (c.name === "initiate_clean_slate_protocol") {
           const n = tasks.length; tasks = tasks.filter(t => !t.done); renderTasks();
-          document.getElementById("launchBtn").style.display = "none";
+          document.getElementById("launchBtn").style.display = "none"; triggerSweep();
           out = `Clean Slate complete. Purged ${n - tasks.length} completed objectives.`;
         } else if (c.name === "check_city_weather") out = await loadWeather(a.city_name || "Mysuru");
         else if (c.name === "drop_the_needle") {
@@ -783,7 +770,7 @@
           btn.style.display = "inline-block"; out = `YouTube Music queued for ${q || "playback"}.`;
         } else if (c.name === "switch_voice") {
           const target = resolveVoice(a.voice_or_persona), cfg = VOICES[target];
-          voiceSelect.value = target; updateVoiceUI(); playChime(660, 0.14);
+          voiceSelect.value = target; updateVoiceUI(); playChime(660, 0.14); triggerSweep();
           ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: c.id, name: c.name, response: { result: `Switching to ${target} (${cfg.persona}). Say a brief 4-word handoff.` } }] } }));
           setTimeout(() => { stopLive(); setTimeout(startLive, 350); }, 1400);
           return;
@@ -797,7 +784,7 @@
     async function startLive() {
       const apiKey = keyInput.value.trim();
       if (!apiKey) { drawer.classList.add("open"); logStatus("Paste and save your Gemini API key in Config first, sir."); return; }
-      sSet("jarvis_gemini_key", apiKey); playChime(1040, 0.12);
+      sSet("jarvis_gemini_key", apiKey); playChime(1040, 0.12); triggerSweep();
 
       const v = voiceSelect.value, cfg = VOICES[v] || VOICES.Charon;
       const prompt = `${cfg.prompt} Be witty and concise (1-2 sentences). Always call the matching tool when asked to switch voices or personas (JARVIS, FRIDAY, Charon, Kore, Algieba, Orus, Sadaltager, Fenrir, Puck, Aoede, or 'next voice'), change HUD protocols (STANDARD, COMBAT, STEALTH, OVERDRIVE), check weather, update objectives, run Clean Slate, or play music. Use Google Search for recent news or live scores.`;
@@ -839,7 +826,7 @@
         micAnalyser = captureCtx.createAnalyser(); micAnalyser.fftSize = 128; src.connect(micAnalyser);
         const proc = captureCtx.createScriptProcessor(2048, 1, 1);
         proc.onaudioprocess = e => {
-          if (!ws || ws.readyState !== 1) return;
+          if (!ws || ws.readyState !== 1 || isMuted) return;
           ws.send(JSON.stringify({ realtimeInput: { audio: { mimeType: "audio/pcm;rate=16000", data: bytesToB64(floatTo16BitPCM(e.inputBuffer.getChannelData(0))) } } }));
         };
         src.connect(proc); proc.connect(captureCtx.destination);
